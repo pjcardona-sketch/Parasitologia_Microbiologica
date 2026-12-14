@@ -1,6 +1,6 @@
 # Una parasitologia microbiològica · Constel·lació de microorganismes
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.XXXXXXX.svg)](https://doi.org/10.5281/zenodo.XXXXXXX)
+[![DOI](https://zenodo.org/badge/github/1496412269.svg)](https://doi.org/10.5281/zenodo.25198836)
 [![Llicència: CC BY 4.0](https://img.shields.io/badge/Llic%C3%A8ncia-CC%20BY%204.0-lightgrey.svg)](LICENSE)
 
 Visualització interactiva de les **247 espècies i grups de microorganismes** del llibre
