@@ -27,7 +27,11 @@ input[type=search]{font:16px Inter,sans-serif;padding:9px 12px;border:1px solid 
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .chip{font:500 13px Inter,sans-serif;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:20px;padding:6px 11px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;min-height:34px}
 .chip[aria-pressed=false]{opacity:.35}
-main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 360px;min-height:440px}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr);min-height:440px}
+main.open{grid-template-columns:minmax(0,1fr) 360px}
+aside{display:none}
+main.open aside{display:block}
+#closep{position:sticky;top:0;float:right;margin:-6px -6px 0 8px;width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px;line-height:1;cursor:pointer}
 #stage{position:relative;overflow:hidden}
 .view{position:absolute;inset:0;display:none}
 .view.on{display:block}
@@ -102,7 +106,7 @@ ul.cls li{display:flex;justify-content:space-between;gap:10px;align-items:baseli
 ul.cls li span{color:var(--mut);font-size:12px}
 ul.cls button.v{font:500 13px Inter,sans-serif;background:transparent;border:0;border-bottom:1px dotted var(--line);color:var(--ink);cursor:pointer;padding:0;text-align:left}
 footer{padding:10px max(3vw,16px);color:var(--mut);font-size:12px;border-top:1px solid var(--line)}
-@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}#stage{height:70vh}aside{border-left:0;border-top:1px solid var(--line)}}
+@media(max-width:900px){main.open{grid-template-columns:minmax(0,1fr)}#stage{height:70vh}aside{border-left:0;border-top:1px solid var(--line)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -157,8 +161,8 @@ window.SP=(window.SP||[]).concat([
 {id:"pret",n:"Providencia rettgeri",g:"B",cl:"Gracilicuts|Proteobacteris|Gamma|Enterobacterals",f:{src:"A,Z",pat:"B",loc:"Extracel·lular",gram:"Gramnegatiu",o2:"Anaerobi facultatiu",mob:"Mòbil",form:"Bacil",mic:"Còlon",med:"Agar MacConkey (lactosa −)"},syn:["Urinària","Nosocomial"],dx:"Aïllament en agar MacConkey.",tx:"Segons antibiograma.",inc:"Baixa, associada a catèters."},
 {id:"ecol",n:"Escherichia coli",g:"B",cl:"Gracilicuts|Proteobacteris|Gamma|Enterobacterals",f:{src:"A,Z",pat:"A,B,C",loc:"Extracel·lular",gram:"Gramnegatiu",o2:"Anaerobi facultatiu",mob:"Mòbil",form:"Bacil",mic:"Còlon",med:"Agar MacConkey (lactosa +)"},syn:["Gastrointestinal","Urinària","Sèpsia","SNC","Renal"],dx:"Aïllament en femta (MacConkey), orina (medi cromogen) i hemocultiu.",tx:"Hidratació en gastroenteritis; fosfomicina en ITU; segons antibiograma en sèpsia.",inc:"Més del 50% de les infeccions urinàries i el 30% de les sèpsies."},
 {id:"shig",n:"Shigella",g:"B",cl:"Gracilicuts|Proteobacteris|Gamma|Enterobacterals",f:{src:"A",pat:"C",loc:"Intracel·lular",gram:"Gramnegatiu",o2:"Anaerobi facultatiu",mob:"Immòbil",form:"Bacil",med:"Brou selenit, agar SS o Hektoen"},syn:["Gastrointestinal","Renal"],dx:"Enriquiment en brou selenit i agar SS o Hektoen.",tx:"Suport vital; cefalosporines de 3a, quinolones o azitromicina si greu.",inc:"Segona causa de mort per diarrea: 164.300 morts anuals."},
-{id:"styp",n:"Salmonella enterica ser. Typhi",g:"B",cl:"Gracilicuts|Proteobacteris|Gamma|Enterobacterals",f:{src:"A",pat:"C",loc:"Intracel·lular",gram:"Gramnegatiu",o2:"Anaerobi facultatiu",mob:"Mòbil",form:"Bacil",med:"Brou selenit, agar SS o Hektoen"},syn:["Síndrome febril","Gastrointestinal","Sèpsia"],dx:"Hemocultiu les primeres setmanes; coprocultiu més tard; seroaglutinació.",tx:"Cefalosporines de 3a o azitromicina; corticoides en formes greus.",inc:"Importada a Catalunya; vacuna per a viatgers."},
-{id:"sent",n:"Salmonella enterica (no-Typhi)",g:"B",cl:"Gracilicuts|Proteobacteris|Gamma|Enterobacterals",f:{src:"A,Z",pat:"C",loc:"Intracel·lular",gram:"Gramnegatiu",o2:"Anaerobi facultatiu",mob:"Mòbil",form:"Bacil",med:"Brou selenit, agar SS o Hektoen"},syn:["Gastrointestinal","Sèpsia"],dx:"Coprocultiu en agar SS o Hektoen (productor d'H₂S).",tx:"Hidratació; antibiòtic només en formes invasives o pacients de risc.",inc:"Segona causa de gastroenteritis bacteriana a Catalunya."},
+{id:"styp",n:"Salmonella Typhi",g:"B",cl:"Gracilicuts|Proteobacteris|Gamma|Enterobacterals",f:{src:"A",pat:"C",loc:"Intracel·lular",gram:"Gramnegatiu",o2:"Anaerobi facultatiu",mob:"Mòbil",form:"Bacil",med:"Brou selenit, agar SS o Hektoen"},syn:["Síndrome febril","Gastrointestinal","Sèpsia"],dx:"Hemocultiu les primeres setmanes; coprocultiu més tard; seroaglutinació.",tx:"Cefalosporines de 3a o azitromicina; corticoides en formes greus.",inc:"Importada a Catalunya; vacuna per a viatgers."},
+{id:"sent",n:"Salmonella no-Typhi",g:"B",cl:"Gracilicuts|Proteobacteris|Gamma|Enterobacterals",f:{src:"A,Z",pat:"C",loc:"Intracel·lular",gram:"Gramnegatiu",o2:"Anaerobi facultatiu",mob:"Mòbil",form:"Bacil",med:"Brou selenit, agar SS o Hektoen"},syn:["Gastrointestinal","Sèpsia"],dx:"Coprocultiu en agar SS o Hektoen (productor d'H₂S).",tx:"Hidratació; antibiòtic només en formes invasives o pacients de risc.",inc:"Segona causa de gastroenteritis bacteriana a Catalunya."},
 {id:"yent",n:"Yersinia enterocolitica",g:"B",cl:"Gracilicuts|Proteobacteris|Gamma|Enterobacterals",f:{src:"Z",pat:"C",loc:"Intracel·lular",gram:"Gramnegatiu",o2:"Anaerobi facultatiu",mob:"Mòbil",form:"Bacil",med:"Agar CIN"},syn:["SNC","Gastrointestinal","Limfàtica","Osteoarticular"],dx:"Coprocultiu en agar CIN (cefsulodina, Irgasan, novobiocina).",tx:"Suport vital; fluoroquinolones en casos greus.",inc:"Cinquena causa de gastroenteritis bacteriana a Catalunya."},
 {id:"ypes",n:"Yersinia pestis",g:"B",cl:"Gracilicuts|Proteobacteris|Gamma|Enterobacterals",f:{src:"Z",pat:"A",loc:"Intracel·lular",gram:"Gramnegatiu",o2:"Anaerobi facultatiu",mob:"Immòbil",form:"Bacil"},vec:["Puça"],syn:["Limfàtica","Sèpsia","Pneumònia"],dx:"Cultiu o PCR (gens pla i caf1) en sang, esput o aspirat de gangli.",tx:"Estreptomicina o gentamicina; doxiciclina o quinolones com a alternativa.",inc:"Plaga de Justinià i Mort Negra; focus actuals a Àfrica, Àsia i Amèrica."},
 {id:"ahyd",n:"Aeromonas hydrophila",g:"B",cl:"Gracilicuts|Proteobacteris|Gamma|Aeromonadals",f:{src:"Z",pat:"B",loc:"Extracel·lular",gram:"Gramnegatiu",o2:"Anaerobi facultatiu",mob:"Mòbil",form:"Bacil",med:"Agar MacConkey"},syn:["Gastrointestinal","Pell i parts toves","Sèpsia"],dx:"Aïllament en femta, ferida o hemocultiu; oxidasa positiva.",tx:"Fluoroquinolones, cefalosporines de 2a-3a, cotrimoxazole o aminoglicòsids.",inc:"Baixa; sobretot en infants i immunodeprimits."},
@@ -395,8 +399,13 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;"
 const nrm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
 const SVGNS="http://www.w3.org/2000/svg";
 const mk=(t,a)=>{const e=document.createElementNS(SVGNS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
-function ital(p){const n=esc(p.n);if(p.g==="V")return n;const m=n.match(/^([A-ZÀ-Ú][a-zà-ÿ·]+(?: [a-zà-ÿ·]+)?)(.*)$/);if(!m)return n;const rest=m[2]||"";if(/^ (grup|ser\.|\()/.test(rest))return `<i>${m[1]}</i>${rest}`;return `<i>${m[1]}${rest}</i>`}
+function ital(p){const n=esc(p.n);if(p.g==="V")return n;const m=n.match(/^([A-ZÀ-Ú][a-zà-ÿ·]+(?: [a-zà-ÿ·]+(?![-\w]))?)(.*)$/);if(!m)return n;const rest=m[2]||"";if(/^ (grup|ser\.|\(|no-|[A-ZÀ-Ú])/.test(rest))return `<i>${m[1]}</i>${rest}`;return `<i>${m[1]}${rest}</i>`}
 function shortName(p){if(p.g==="V")return p.n.length>26?p.n.slice(0,25)+"…":p.n;const w=p.n.split(" ");return w.length>1?w[0][0]+". "+w.slice(1).join(" "):p.n}
+function svgName(t,p){const sn=shortName(p);t.textContent="";
+ if(p.g==="V"){t.style.fontStyle="normal";t.textContent=sn;return}
+ const m=sn.match(/^(.*?)( (?:grup|ser\.|no-|[A-ZÀ-Ú]).*)$/);
+ if(!m){t.style.fontStyle="italic";t.textContent=sn;return}
+ t.style.fontStyle="normal";const a=mk("tspan",{});a.style.fontStyle="italic";a.textContent=m[1];t.appendChild(a);t.appendChild(document.createTextNode(m[2]))}
 const italShort=p=>p.g==="V"?esc(shortName(p)):`<i>${esc(shortName(p))}</i>`;
 // ---------- cursiva dels noms llatins dins de qualsevol text ----------
 const _NB=new Set(["grup","viridans","ser"]);
@@ -576,7 +585,7 @@ const TXB_MERGE={"Amoxicil·lina":"Amoxicil·lina i ampicil·lina","Ampicil·lin
 const TXB_SET={spne:["Penicil·lina"]};
 const TXB_ADD={abau:["Cefepima"],mmor:["Cefepima"],pret:["Cefepima"],citr:["Cefepima"],ecloa:["Cefepima"],smar:["Cefepima"],
  ecol:["Amoxicil·lina i ampicil·lina","Amoxicil·lina-clavulànic"],kpne:["Amoxicil·lina i ampicil·lina"],spyo:["Cloxacil·lina i cefazolina","Clindamicina"],
- paer:["Amikacina o tobramicina","Piperacil·lina-tazobactam"],ctet:["Immunoglobulines i anticossos"],cbot:["Immunoglobulines i anticossos"]};
+ paer:["Amikacina o tobramicina","Piperacil·lina-tazobactam"],ctet:["Immunoglobulines i anticossos"],cbot:["Immunoglobulines i anticossos"],sent:["Cotrimoxazole"]};
 function txbOf(p){
  if(TXB_SET[p.id])return TXB_SET[p.id].slice();
  const t=p.tx||"";const out=[];
@@ -754,7 +763,7 @@ function drawNet(){
   c.addEventListener("mousemove",ev=>showTip(ev,p));
   c.addEventListener("mouseleave",()=>{hideTip();if(sel==null){hov=null;style()}});
   gn.appendChild(c);els.push(c);
-  const t=mk("text",{class:"lbl"});t.style.fontStyle=p.g==="V"?"normal":"italic";t.textContent=shortName(p);gt.appendChild(t);tels.push(t);
+  const t=mk("text",{class:"lbl"});svgName(t,p);gt.appendChild(t);tels.push(t);
  });
  style();render();fit();if(FOCUS==null)kick();else{needFit=false;fit()}
 }
@@ -857,7 +866,7 @@ $("zr").onclick=()=>{fit();kick()};
 const VIEWN={1:"Constel·lació",2:"Arbre evolutiu",3:"Grans síndromes",4:"Laboratori"};
 function updTitle(){const e=$("st");if(!e)return;
  e.textContent=" · "+(view===1?(FAC[KEY][0]+(FOCUS!=null?": "+label(KEY,FOCUS):"")):VIEWN[view])}
-function setFocus(v){FOCUS=v;sel=null;hov=null;drawNet();intro();updBack();updTitle()}
+function setFocus(v){FOCUS=v;sel=null;hov=null;drawNet();closeDet();updBack();updTitle()}
 const back=document.createElement("button");back.id="back";back.type="button";
 back.innerHTML="&#8592; Totes les constel\u00b7lacions";back.style.display="none";
 back.addEventListener("click",()=>setFocus(null));
@@ -892,7 +901,7 @@ function drawTree(){
   if(n.sp){const c=mk("circle",{r:4,fill:col(n.sp)});c.style.cursor="pointer";
    c.addEventListener("click",()=>pick(n.sp.id));c.addEventListener("mouseenter",ev=>showTip(ev,n.sp));c.addEventListener("mousemove",ev=>showTip(ev,n.sp));c.addEventListener("mouseleave",hideTip);g2.appendChild(c)}
   const t=mk("text",{x:n.sp?8:3,y:n.sp?4:-6,"text-anchor":"start",class:n.sp?"lbl2":"lbl3",fill:n.sp?(n.sp.id===sel?"#fff":"#dbe6ee"):"#93a4b2"});
-  if(n.sp){t.style.fontStyle=n.sp.g!=="V"?"italic":"normal";t.textContent=n.name}else svgText(t,n.name);
+  if(n.sp)svgName(t,n.sp);else svgText(t,n.name);
   if(n.sp){t.style.cursor="pointer";t.addEventListener("click",()=>pick(n.sp.id))}
   g2.appendChild(t);gg.appendChild(g2)});
 }
@@ -907,6 +916,9 @@ const DXINFO=`<p class="note">Del capítol de diagnosi microbiològica. Els mèt
 const CLINFO=`<p class="note">Les grans síndromes amb què arriba el pacient. Una mateixa espècie en pot causar diverses: per això els blocs es creuen.</p>`;
 // ================= FITXA =================
 const det=$("det");
+const mainEl=document.querySelector("main");
+function closeDet(){mainEl.classList.remove("open");det.innerHTML=""}
+function openDet(){mainEl.classList.add("open")}
 function intro(){
  const vp=SP.filter(vis);
  const nS=new Set();vp.forEach(p=>p.syn.forEach(s=>nS.add(s)));
@@ -923,7 +935,8 @@ function pick(i){
  sel=i;style();
  if(view===2)drawTree();
  document.querySelectorAll(".sp.on").forEach(b=>b.classList.remove("on"));
- if(i==null){intro();return}
+ if(i==null){closeDet();return}
+ openDet();
  const p=byId.get(i);
  document.querySelectorAll('.sp[data-i="'+i+'"]').forEach(b=>b.classList.add("on"));
  let rel="";
@@ -933,7 +946,7 @@ function pick(i){
    const others=n.c0.ps.filter(o=>o.sp!==p);
    return `<h3 style="color:${keyCol()}">Al mateix núvol · ${esc(label(KEY,n.c0.v))}</h3>`+
     (others.length?`<div class="chips2">${others.slice(0,40).map(o=>`<button class="sp" data-i="${o.sp.id}" style="--c:${col(o.sp)}">${italShort(o.sp)}</button>`).join("")}</div>${others.length>40?`<p class="note">i ${others.length-40} més.</p>`:""}`:`<p class="note">És l'únic del llibre en aquest núvol.</p>`)}).join("")}
- det.innerHTML=`<span class="tag" style="background:${col(p)}">${esc(G[p.g][0])}</span><h2>${ital(p)}</h2>
+ det.innerHTML=`<button id="closep" title="Tanca" aria-label="Tanca la fitxa">×</button><span class="tag" style="background:${col(p)}">${esc(G[p.g][0])}</span><h2>${ital(p)}</h2>
  <div class="d">${p.cl.map(itx).join(" › ")}</div>
  ${p.ref?`<div class="ref"><span class="pnum">p. ${esc(p.ref.p)}</span><b>Capítol ${esc(p.ref.c)}</b><span>${itx(p.ref.s)}</span></div>`:""}
  ${facBlock(p)}
@@ -946,6 +959,7 @@ function pick(i){
  det.scrollTop=0;
 }
 det.addEventListener("click",ev=>{
+ if(ev.target.closest("#closep")){pick(null);return}
  const b=ev.target.closest("button[data-i]");
  if(b){const p=byId.get(b.dataset.i);if(!onG.has(p.g)){onG.add(p.g);sync()}pick(b.dataset.i);return}
  const v=ev.target.closest("button.v");
@@ -959,7 +973,7 @@ $("gk").addEventListener("click",ev=>{const b=ev.target.closest("[data-g]");if(!
 $("leg").addEventListener("click",ev=>{const b=ev.target.closest("[data-k]");if(!b)return;
  KEY=b.dataset.k;FOCUS=null;
  document.querySelectorAll("#leg [data-k]").forEach(x=>{const on=x.dataset.k===KEY;x.setAttribute("aria-pressed",on);x.querySelector("b").style.background=on?FAC[x.dataset.k][1]:"transparent"});
- sel=null;hov=null;drawNet();intro();updBack();updTitle()});
+ sel=null;hov=null;drawNet();closeDet();updBack();updTitle()});
 $("q").addEventListener("input",ev=>{q=nrm(ev.target.value.trim());sync()});
 function sync(){
  document.querySelectorAll("[data-g]").forEach(b=>b.setAttribute("aria-pressed",onG.has(b.dataset.g)));
@@ -967,7 +981,7 @@ function sync(){
  if(FOCUS!=null&&!SP.filter(vis).length)FOCUS=null;
  drawNet();updBack();if(view===2)drawTree();
  grid("syn","clinw",CLINFO);grid("dxt","labw",DXINFO);
- if(sel!=null)pick(sel);else intro();
+ if(sel!=null)pick(sel);else closeDet();
 }
 function route(){
  const h=location.hash.replace("#","");
@@ -983,6 +997,6 @@ function route(){
 }
 addEventListener("hashchange",route);
 if(matchMedia("(max-width:600px)").matches)$("gkd").open=false;
-applyTr();drawNet();intro();grid("syn","clinw",CLINFO);grid("dxt","labw",DXINFO);route();
+applyTr();drawNet();closeDet();grid("syn","clinw",CLINFO);grid("dxt","labw",DXINFO);route();
 }
 </script></body></html>
