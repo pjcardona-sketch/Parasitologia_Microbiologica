@@ -1,0 +1,36 @@
+cff-version: 1.2.0
+message: "Si feu servir aquest material, citeu-lo tal com indica aquest fitxer."
+title: "Una parasitologia microbiològica · Constel·lació de microorganismes"
+abstract: >-
+  Visualització interactiva de les 247 espècies i grups de microorganismes del llibre
+  «Una parasitologia microbiològica», agrupats per les seves característiques
+  microbiològiques, clíniques, diagnòstiques i terapèutiques.
+type: software
+authors:
+  - family-names: "Cardona i Iglesias"
+    given-names: "Pere-Joan"
+    alias: "pJ Cardona"
+    affiliation: "Universitat Autònoma de Barcelona"
+    # orcid: "https://orcid.org/0000-0000-0000-0000"
+license: CC-BY-4.0
+version: "1.0.0"
+date-released: "2026-12-14"
+keywords:
+  - parasitologia
+  - microbiologia
+  - visualització de dades
+  - docència
+  - bacteris
+  - virus
+  - fongs
+  - helmints
+  - protozous
+references:
+  - type: book
+    title: "Una parasitologia microbiològica"
+    authors:
+      - family-names: "Cardona i Iglesias"
+        given-names: "Pere-Joan"
+    publisher:
+      name: "Universitat Autònoma de Barcelona"
+    year: 2026

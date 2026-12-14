@@ -1,0 +1,26 @@
+{
+  "title": "Una parasitologia microbiològica · Constel·lació de microorganismes",
+  "description": "<p>Visualització interactiva de les 247 espècies i grups de microorganismes del llibre <em>Una parasitologia microbiològica</em> (pJ Cardona, Universitat Autònoma de Barcelona, 2026), agrupats per les seves característiques microbiològiques, clíniques, diagnòstiques i terapèutiques: regne, grup taxonòmic, capítol del llibre, font, patogènia, resposta immunitària, grans síndromes clíniques, tècniques de diagnosi, vacunes, vectors, Gram, cultiu, cicle, classificació de Baltimore i tractament de menor espectre.</p>",
+  "upload_type": "software",
+  "language": "cat",
+  "license": "cc-by-4.0",
+  "access_right": "open",
+  "creators": [
+    {
+      "name": "Cardona i Iglesias, Pere-Joan",
+      "affiliation": "Universitat Autònoma de Barcelona"
+    }
+  ],
+  "keywords": [
+    "parasitologia",
+    "microbiologia",
+    "visualització de dades",
+    "docència",
+    "bacteris",
+    "virus",
+    "fongs",
+    "helmints",
+    "protozous"
+  ],
+  "related_identifiers": []
+}

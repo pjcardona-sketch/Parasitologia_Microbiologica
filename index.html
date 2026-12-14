@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Una parasitologia microbiològica · Constel·lació</title>
+<meta name="claude:search" content="Visualització interactiva de totes les espècies de microorganismes d'un manual de parasitologia microbiològica en català. Té una constel·lació de nodes on bacteris, protozous, helmints, fongs i virus s'enllacen per característiques compartides (Gram, oxigen, mobilitat, microbiota, font, patogènia, vector, cicle, classe de Baltimore, síndrome clínica i tècnica de diagnosi), un arbre evolutiu, un mapa de grans síndromes i un mapa de tècniques de laboratori. Fons fosc de nit amb colors vius, semblant a un mapa de xarxa o un atles de microbiologia clínica.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,700;1,6..72,500;1,6..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a141d;--bg2:#101e2a;--ink:#eaf0f4;--mut:#93a4b2;--line:#22323f;--acc:#ff7a4d}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+header{padding:12px max(3vw,16px) 0;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between;background:radial-gradient(120% 140% at 0% 0%,#18324a 0%,var(--bg) 60%)}
+h1{font:700 clamp(18px,1.8vw,24px)/1.05 Newsreader,Georgia,serif;margin:0}
+h1 em{font-weight:500;color:var(--mut)}
+h1 em.au{color:#fff;font-style:italic}
+#sub{margin:4px 0 10px;color:var(--mut);font-size:14px;max-width:70ch}
+.hr{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+@media(max-width:700px){.hr{align-items:stretch;width:100%}.hr input{width:100%}}
+nav{display:flex;gap:2px;flex-wrap:wrap}
+nav a{color:var(--mut);text-decoration:none;padding:10px 14px;border-radius:10px 10px 0 0;font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center}
+nav a[aria-current]{background:var(--bg2);color:var(--ink)}
+input[type=search]{font:16px Inter,sans-serif;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:min(280px,100%);min-height:44px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.chip{font:500 13px Inter,sans-serif;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:20px;padding:6px 11px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;min-height:34px}
+.chip[aria-pressed=false]{opacity:.35}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 360px;min-height:440px}
+#stage{position:relative;overflow:hidden}
+.view{position:absolute;inset:0;display:none}
+.view.on{display:block}
+svg{display:block}
+#net{width:100%;height:100%;cursor:grab}
+.lbl{font:500 11px Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:3.5px;pointer-events:none}
+.lbl2{font:500 12px Inter,sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:3px}
+.lbl3{font:600 11px Inter,sans-serif}
+.hl{font:600 17px Newsreader,Georgia,serif;font-style:normal;pointer-events:none;opacity:.92;paint-order:stroke;stroke:var(--bg);stroke-width:5px}
+.hl .hn{font:500 11px Inter,sans-serif;font-style:normal;opacity:.65;letter-spacing:.06em}
+#gkd{position:absolute;left:14px;bottom:14px;z-index:4;background:#06101add;border:1px solid var(--line);border-radius:12px;padding:6px 12px;font-size:13px;backdrop-filter:blur(4px)}
+#gkd summary{cursor:pointer;color:var(--mut);font-weight:600;min-height:28px;display:flex;align-items:center}
+#gk{display:grid;gap:3px;padding-bottom:4px}
+#gk button{all:unset;cursor:pointer;display:flex;gap:8px;align-items:center;padding:3px 0;color:var(--ink)}
+#gk button[aria-pressed=false]{opacity:.35}
+#gk i{width:13px;height:13px;border-radius:50%;flex:none;box-shadow:0 0 8px currentColor}
+#gk small{color:var(--mut)}
+#tip{position:absolute;pointer-events:none;background:#06101af2;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;max-width:280px;display:none;z-index:9}
+#tip b{display:block;font-size:14px;margin-bottom:2px}
+#zoomc{position:absolute;right:14px;top:14px;display:flex;flex-direction:column;gap:6px;z-index:4}
+#zoomc button{font:600 18px Inter,sans-serif;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);cursor:pointer}
+#treew,#clinw,#labw{overflow:auto;height:100%;padding:0 0 32px}
+#treew{padding:10px}
+.era{padding:14px max(2vw,14px) 0}
+.era h2,.blk h2{font:700 20px Newsreader,Georgia,serif;margin:0 0 8px}
+#eres{list-style:none;margin:8px 0 10px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:7px}
+#eres li{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.4;color:var(--mut)}
+.era summary{font:700 18px Newsreader,Georgia,serif;cursor:pointer;color:var(--ink)}
+#eres b{color:var(--ink);display:block}
+.ga{color:var(--acc);font-weight:600;font-size:12px;display:block;margin-bottom:3px}
+.note{color:var(--mut);font-size:14px;padding:14px max(2vw,14px) 0;margin:0;max-width:95ch}
+.blk{padding:14px max(2vw,14px) 0}
+.blk h3{font:700 16px Inter,sans-serif;margin:0 0 7px;display:flex;gap:8px;align-items:baseline}
+.blk h3 span{color:var(--mut);font-weight:500;font-size:13px}
+.chips2{display:flex;flex-wrap:wrap;gap:6px}
+button.sp{font:500 13px Inter,sans-serif;border:1px solid var(--line);border-left:3px solid var(--c);background:var(--bg2);color:var(--ink);border-radius:8px;padding:6px 9px;cursor:pointer;min-height:32px}
+button.sp.on{background:#1c3346;border-color:#fff}
+aside{background:var(--bg2);border-left:1px solid var(--line);padding:18px;overflow:auto}
+aside h2{font:700 25px/1.1 Newsreader,Georgia,serif;margin:8px 0 4px}
+aside .d{color:var(--mut);font-size:13px}
+aside .tag{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:12px;color:#0a141d}
+aside h3{font-size:12px;color:var(--mut);margin:16px 0 5px;font-weight:600;text-transform:none}
+aside p{margin:0;font-size:14px}
+aside ul{list-style:none;margin:0;padding:0}
+aside li{padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+aside li button{all:unset;cursor:pointer;font-weight:600;border-bottom:1px solid #3a5063}
+aside li span{display:block;color:var(--mut);font-size:12px}
+.first{margin:4px 0 8px;padding:9px 12px;border-radius:8px;background:rgba(126,224,192,.08);border-left:3px solid #7ee0c0;color:#dff5ec;font-size:14px}
+.first span{display:block;font:600 10.5px Inter,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#7ee0c0;margin-bottom:2px}
+.ref{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center;margin:12px 0 2px;padding:10px 12px;border:1px solid #3c4c3a;border-left:3px solid #d8c9a8;border-radius:8px;background:rgba(216,201,168,.06)}
+.ref .pnum{grid-row:1/3;font:700 17px Newsreader,serif;color:#e8dcc0;background:rgba(216,201,168,.12);border-radius:6px;padding:7px 10px;white-space:nowrap}
+.ref b{font:600 13px Inter,sans-serif;color:#e8dcc0}
+.ref span:not(.pnum){font-size:12.5px;color:var(--mut)}
+.pg{display:flex;flex-wrap:wrap;gap:5px}
+.pg button.v{font:500 13px Inter,sans-serif;border:1px solid var(--line);border-radius:6px;padding:3px 8px;background:transparent;color:var(--ink);cursor:pointer}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.stat div{background:var(--bg);border-radius:10px;padding:10px}
+.stat b{display:block;font:700 24px Newsreader,Georgia,serif}
+.stat span{font-size:12px;color:var(--mut)}
+#back{position:absolute;left:14px;top:12px;z-index:5;font:600 12.5px Inter,sans-serif;background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:7px 13px;cursor:pointer;align-items:center;gap:6px;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+#back:hover{border-color:#6b8296}
+#leg{display:flex;flex-direction:column;gap:4px;align-items:stretch;padding:8px max(3vw,16px);border-top:1px solid var(--line);background:var(--bg2)}
+#leg b{display:inline-block;width:10px;height:10px;border:1px solid;border-radius:50%;vertical-align:middle}
+#leg .chip small{color:var(--mut);font-size:11px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sec{display:contents}
+.sec .kl{padding-left:6px}
+.row .sec:first-child .kl{padding-left:0}
+.kl{font:600 11px Inter,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);align-self:center;padding-right:4px}
+ul.cls{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+ul.cls li{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+ul.cls li span{color:var(--mut);font-size:12px}
+ul.cls button.v{font:500 13px Inter,sans-serif;background:transparent;border:0;border-bottom:1px dotted var(--line);color:var(--ink);cursor:pointer;padding:0;text-align:left}
+footer{padding:10px max(3vw,16px);color:var(--mut);font-size:12px;border-top:1px solid var(--line)}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}#stage{height:70vh}aside{border-left:0;border-top:1px solid var(--line)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+<div><h1>Una parasitologia microbiològica <em class="au">· pJ Cardona</em><em id="st"></em></h1><p id="sub"></p></div>
+<div class="hr"><input type="search" id="q" placeholder="Cerca una espècie, una síndrome, un medi…" aria-label="Cerca">
+<nav><a href="#constellacio" id="t1">Constel·lació</a><a href="#arbre" id="t2">Arbre evolutiu</a><a href="#clinica" id="t3">Grans síndromes</a><a href="#laboratori" id="t4">Laboratori</a></nav></div>
+</header>
+<main>
+<section id="stage">
+<div class="view" id="v1"><svg id="net" role="img" aria-label="Constel·lació de microorganismes"></svg></div>
+<div class="view" id="v2"><div id="treew"><details class="era" open><summary>Del món RNA a la parasitosi: vuit fites evolutives</summary><ul id="eres"></ul></details><svg id="tree" role="img" aria-label="Arbre evolutiu"></svg></div></div>
+<div class="view" id="v3"><div id="clinw"></div></div>
+<div class="view" id="v4"><div id="labw"></div></div>
+<div id="zoomc"><button id="zi" aria-label="Apropa">+</button><button id="zo" aria-label="Allunya">−</button><button id="zr" aria-label="Centra">⟲</button></div>
+<details id="gkd" open><summary>Grups</summary><div id="gk"></div></details>
+<div id="tip"></div>
+</section>
+<aside id="det"></aside>
+</main>
+<div id="leg"></div>
+<footer>Dades extretes de <i>Una parasitologia microbiològica</i>, Pere-Joan Cardona i Iglesias (UAB, 2026). Els noms d'espècie van en cursiva, amb el gènere en majúscula i l'espècie en minúscula.</footer>
+<script>
+window.SP=(window.SP||[]).concat([
+{id:"tpal",n:"Treponema pallidum",g:"B",cl:"Gracilicuts|Espiroquetes|Espiroquetals",f:{src:"A",pat:"C",loc:"Intracel·lular",gram:"Gramnegatiu",o2:"Anaerobi",mob:"Mòbil",form:"Helicoidal",med:"No cultivable"},syn:["ITS i urogenital","Pell i parts toves","SNC","Congènita","Cardiovascular"],dx:"Camp fosc o PCR del xancre; serologia treponèmica (sempre positiva) i reagínica (RPR, marca activitat).",tx:"Penicil·lina benzatina IM en dosi única; macròlids o tetraciclines si al·lèrgia.",inc:"Creixement exponencial a Catalunya, sobretot en HSH."},
+{id:"bbur",n:"Borrelia burgdorferi",g:"B",cl:"Gracilicuts|Espiroquetes|Espiroquetals",f:{src:"Z",pat:"C",loc:"Extracel·lular",gram:"Gramnegatiu",o2:"Anaerobi facultatiu",mob:"Mòbil",form:"Helicoidal"},vec:["Paparra dura"],syn:["Pell i parts toves","SNC","Cardiovascular","Osteoarticular"],dx:"ELISA i confirmació per transferència Western; LCR en neuroborreliosi.",tx:"Doxiciclina oral (compte amb la reacció de Jarisch-Herxheimer).",inc:"Mínima als boscos catalans; rellevant al País Basc, Cantàbria i Astúries."},
+{id:"brec",n:"Borrelia recurrentis",g:"B",cl:"Gracilicuts|Espiroquetes|Espiroquetals",f:{src:"A",pat:"C",loc:"Extracel·lular",gram:"Gramnegatiu",o2:"Anaerobi facultatiu",mob:"Mòbil",form:"Helicoidal"},vec:["Poll","Paparra tova"],syn:["Síndrome febril"],dx:"Observació d'espiroquetes en sang perifèrica durant el pic febril.",tx:"Doxiciclina o penicil·lina.",inc:"Febre recurrent epidèmica (antroponosi) i endèmica (zoonosi)."},
+{id:"lint",n:"Leptospira interrogans",g:"B",cl:"Gracilicuts|Espiroquetes|Espiroquetals",f:{src:"Z",pat:"C",loc:"Intracel·lular",gram:"Gramnegatiu",o2:"Aerobi",mob:"Mòbil",form:"Helicoidal"},syn:["Síndrome febril","Hepatobiliar","SNC","Pneumònia","Renal"],dx:"PCR en sang, LCR o orina; ELISA i microaglutinació.",tx:"Doxiciclina o azitromicina (lleu); penicil·lina o ceftriaxona EV (greu).",inc:"Pocs casos a Catalunya; a tenir en compte en activitats de risc."},
+{id:"bfra",n:"Bacteroides fragilis",g:"B",cl:"Gracilicuts|Bacteroïdets|Bacteroidals",f:{src:"A,Z",pat:"B",loc:"Extracel·lular",gram:"Gramnegatiu",o2:"Anaerobi",mob:"Immòbil",form:"Bacil",mic:"Còlon"},syn:["SNC","Abscessos i infecció mixta","Sèpsia"],dx:"Cultiu anòxic; olor fètida, gas als teixits.",tx:"Drenatge (ubi pus, ibi evacua) + metronidazole, amoxicil·lina-clavulànic o carbapenem.",inc:"Fins al 90% de les infeccions intraabdominals per anaerobis."},
+{id:"prev",n:"Prevotella",g:"B",cl:"Gracilicuts|Bacteroïdets|Bacteroidals",f:{src:"A,Z",pat:"B",loc:"Extracel·lular",gram:"Gramnegatiu",o2:"Anaerobi",mob:"Immòbil",form:"Bacil",mic:"Orofaringe"},syn:["SNC","Abscessos i infecció mixta","Respiratòria alta"],dx:"Cultiu anòxic de pus o aspirat.",tx:"Drenatge + metronidazole o amoxicil·lina-clavulànic.",inc:"Freqüent en infeccions otorrinolaringològiques."},
+{id:"porp",n:"Porphyromonas",g:"B",cl:"Gracilicuts|Bacteroïdets|Bacteroidals",f:{src:"A,Z",pat:"B",loc:"Extracel·lular",gram:"Gramnegatiu",o2:"Anaerobi",mob:"Immòbil",form:"Bacil",mic:"Orofaringe"},syn:["SNC","Abscessos i infecció mixta"],dx:"Cultiu anòxic; vinculat a la placa dental.",tx:"Drenatge + metronidazole o clindamicina.",inc:"Associat a periodontitis."},
+{id:"fuso",n:"Fusobacterium necrophorum",g:"B",cl:"Gracilicuts|Fusobacteris|Fusobacterials",f:{src:"A,Z",pat:"B",loc:"Extracel·lular",gram:"Gramnegatiu",o2:"Anaerobi",mob:"Immòbil",form:"Bacil fusiforme",mic:"Orofaringe"},syn:["SNC","Abscessos i infecció mixta","Respiratòria alta","Sèpsia"],dx:"Cultiu anòxic; sospita en tromboflebitis jugular (síndrome de Lemierre).",tx:"Metronidazole o amoxicil·lina-clavulànic, amb drenatge.",inc:"Rar però greu en joves amb faringitis."},
+{id:"sbmo",n:"Streptobacillus moniliformis",g:"B",cl:"Gracilicuts|Fusobacteris|Fusobacterials",f:{src:"A,Z",pat:"B",loc:"Extracel·lular",gram:"Gramnegatiu",o2:"Anaerobi",mob:"Immòbil",form:"Bacil"},syn:["Síndrome febril","Osteoarticular"],dx:"Hemocultiu enriquit; antecedent de mossegada de rata.",tx:"Penicil·lina G; doxiciclina en al·lèrgia.",inc:"Molt baixa (febre per mossegada de rata)."},
+{id:"pept",n:"Peptostreptococcus",g:"B",cl:"Terrabacteris|Firmicuts|Clostridials",f:{src:"A",pat:"B",loc:"Extracel·lular",gram:"Grampositiu",o2:"Anaerobi",mob:"Immòbil",form:"Coc",mic:"Orofaringe, còlon, vagina"},syn:["SNC","Abscessos i infecció mixta"],dx:"Cultiu anòxic de pus.",tx:"Drenatge + penicil·lina, clindamicina o metronidazole.",inc:"Habitual en infeccions mixtes."},
+{id:"veil",n:"Veillonella",g:"B",cl:"Terrabacteris|Firmicuts|Clostridials",f:{src:"A",pat:"B",loc:"Extracel·lular",gram:"Gramnegatiu",o2:"Anaerobi",mob:"Immòbil",form:"Coc",mic:"Orofaringe"},syn:["SNC","Abscessos i infecció mixta"],dx:"Cultiu anòxic.",tx:"Metronidazole o betalactàmics amb inhibidor.",inc:"Poc patogènic; part de la microbiota oral."},
+{id:"gvag",n:"Gardnerella vaginalis",g:"B",cl:"Terrabacteris|Actinobacteris|Bifidobacterials",f:{src:"A",pat:"B",loc:"Extracel·lular",gram:"Gram variable",o2:"Anaerobi facultatiu",mob:"Immòbil",form:"Bacil pleomorf",mic:"Vagina"},syn:["ITS i urogenital"],dx:"Cèl·lules clau (clue cells) en el frotis vaginal; desplaçament de Lactobacillus.",tx:"Metronidazole oral o en crema; clindamicina local.",inc:"Causa molt freqüent de vaginosi bacteriana."},
+{id:"aisr",n:"Actinomyces israelii",g:"B",cl:"Terrabacteris|Actinobacteris|Actinomicetals",f:{src:"A",pat:"B",loc:"Intracel·lular",gram:"Grampositiu",o2:"Anaerobi",mob:"Immòbil",form:"Pseudomicelar",mic:"Orofaringe, intestí, vagina"},syn:["Abscessos i infecció mixta","Pell i parts toves"],dx:"«Grànuls de sofre» en el drenatge; pseudomicelis a la tinció de Gram; transport en medi anòxic.",tx:"Penicil·lina G a dosis altes 2-6 setmanes, després penicil·lina V; drenatge i cirurgia.",inc:"Homes de 40-60 anys; ha davallat amb la profilaxi en cirurgia dental."},
+{id:"mobi",n:"Mobiluncus",g:"B",cl:"Terrabacteris|Actinobacteris|Actinomicetals",f:{src:"A",pat:"B",loc:"Extracel·lular",gram:"Gram variable",o2:"Anaerobi",mob:"Mòbil",form:"Bacil corbat",mic:"Vagina"},syn:["ITS i urogenital"],dx:"Observació al frotis vaginal.",tx:"Metronidazole o clindamicina.",inc:"Associat a vaginosi bacteriana."},
+{id:"cbot",n:"Clostridium botulinum",g:"B",cl:"Terrabacteris|Firmicuts|Clostridials",f:{src:"A,Z",pat:"A",loc:"Extracel·lular",gram:"Grampositiu",o2:"Anaerobi",mob:"Mòbil",form:"Bacil esporulat"},syn:["Toxínica"],dx:"Sospita clínica; detecció de toxina (inoculació en ratolí).",tx:"Sèrum de cavall hiperimmunitzat i suport vital.",inc:"110 casos/any als EUA."},
+{id:"ctet",n:"Clostridium tetani",g:"B",cl:"Terrabacteris|Firmicuts|Clostridials",f:{src:"A,Z",pat:"A",loc:"Extracel·lular",gram:"Grampositiu",o2:"Anaerobi",mob:"Mòbil",form:"Bacil esporulat"},syn:["Toxínica"],dx:"Clínica (trisme, opistòton); vacunació amb toxoide com a prevenció.",tx:"Suport vital, desbridament, antitoxina, benzodiazepines, metronidazole o penicil·lina G.",inc:"Uns 200.000 morts anuals al món, sobretot nounats i infants."},
+{id:"cper",n:"Clostridium perfringens",g:"B",cl:"Terrabacteris|Firmicuts|Clostridials",f:{src:"A,Z",pat:"A,B",loc:"Extracel·lular",gram:"Grampositiu",o2:"Anaerobi",mob:"Immòbil",form:"Bacil esporulat",mic:"Còlon"},syn:["Pell i parts toves","Gastrointestinal","Toxínica"],dx:"Lesió crepitant i olor; Gram i cultiu anòxic; toxina en femta.",tx:"Desbridament quirúrgic ampli, penicil·lina G + clindamicina, oxigen hiperbàric.",inc:"Fins a mil casos de gangrena a l'any als EUA."},
+{id:"cdif",n:"Clostridioides difficile",g:"B",cl:"Terrabacteris|Firmicuts|Clostridials",f:{src:"A",pat:"B",loc:"Extracel·lular",gram:"Grampositiu",o2:"Anaerobi",mob:"Mòbil",form:"Bacil esporulat",mic:"Còlon"},syn:["Gastrointestinal","Nosocomial"],dx:"Antigen GDH en femta com a cribratge + toxines A i B; PCR si GDH positiva sense toxines.",tx:"Vancomicina oral; fidaxomicina en recaiguda; trasplantament de microbiota fecal.",inc:"124.000 casos i 3.700 morts anuals a la UE."},
+{id:"cjej",n:"Campylobacter jejuni",g:"B",cl:"Gracilicuts|Proteobacteris|Epsilon|Campilobacterals",f:{src:"Z,A",pat:"C",loc:"Intracel·lular",gram:"Gramnegatiu",o2:"Microaeròfil",mob:"Mòbil",form:"Espiril·lar",med:"Agar Campylobacter"},syn:["Gastrointestinal","SNC"],dx:"Cultiu de femta en agar Campylobacter a 42 °C i microaerofília.",tx:"Sovint autolimitada; azitromicina si gravetat (resistència creixent a quinolones).",inc:"Primera causa de malaltia de transmissió alimentària a Catalunya."},
+{id:"hpyl",n:"Helicobacter pylori",g:"B",cl:"Gracilicuts|Proteobacteris|Epsilon|Campilobacterals",f:{src:"A",pat:"C",loc:"Intracel·lular",gram:"Gramnegatiu",o2:"Microaeròfil",mob:"Mòbil",form:"Espiril·lar",mic:"Estómac"},syn:["Gastrointestinal","Oncogènica"],dx:"Antigen en femta; test de l'alè amb urea marcada; biòpsia gàstrica.",tx:"Quàdruple MACO (metronidazole + amoxicil·lina + claritromicina + omeprazole) o amb bismut.",inc:"Present en el 50% de la població humana."},
+{id:"kpne",n:"Klebsiella pneumoniae",g:"B",cl:"Gracilicuts|Proteobacteris|Gamma|Enterobacterals",f:{src:"A,Z",pat:"B",loc:"Extracel·lular",gram:"Gramnegatiu",o2:"Anaerobi facultatiu",mob:"Immòbil",form:"Bacil",mic:"Còlon",med:"Agar MacConkey (lactosa +)"},syn:["Urinària","Pneumònia","Sèpsia","Nosocomial"],dx:"Aïllament en agar MacConkey; colònies molt mucoses.",tx:"Piperacil·lina-tazobactam, cefalosporines de 3a o aminoglicòsids segons antibiograma.",inc:"Segona causa de sèpsia (11%) i d'infecció urinària (14,5%)."},
+{id:"ecloa",n:"Enterobacter cloacae",g:"B",cl:"Gracilicuts|Proteobacteris|Gamma|Enterobacterals",f:{src:"A,Z",pat:"B",loc:"Extracel·lular",gram:"Gramnegatiu",o2:"Anaerobi facultatiu",mob:"Mòbil",form:"Bacil",mic:"Còlon",med:"Agar MacConkey (lactosa +)"},syn:["Urinària","Sèpsia","Nosocomial"],dx:"Aïllament en agar MacConkey.",tx:"Carbapenems o cefepime (AmpC inductible); evitar cefalosporines de 3a.",inc:"Incidència creixent per multiresistència."},
+{id:"smar",n:"Serratia marcescens",g:"B",cl:"Gracilicuts|Proteobacteris|Gamma|Enterobacterals",f:{src:"A,Z",pat:"B",loc:"Extracel·lular",gram:"Gramnegatiu",o2:"Anaerobi facultatiu",mob:"Mòbil",form:"Bacil",mic:"Còlon",med:"Agar MacConkey (lactosa −)"},syn:["Urinària","Sèpsia","Nosocomial"],dx:"Colònies de coloració vermella característica.",tx:"Carbapenems o cefepime segons antibiograma.",inc:"Brots nosocomials, sobretot en UCI i neonatologia."},
+{id:"citr",n:"Citrobacter",g:"B",cl:"Gracilicuts|Proteobacteris|Gamma|Enterobacterals",f:{src:"A,Z",pat:"B",loc:"Extracel·lular",gram:"Gramnegatiu",o2:"Anaerobi facultatiu",mob:"Mòbil",form:"Bacil",mic:"Còlon",med:"Agar MacConkey (lactosa +)"},syn:["Urinària","Sèpsia","Nosocomial"],dx:"Aïllament en agar MacConkey.",tx:"Segons antibiograma; sovint AmpC.",inc:"Baixa, sobretot nosocomial."},
+{id:"pmir",n:"Proteus mirabilis",g:"B",cl:"Gracilicuts|Proteobacteris|Gamma|Enterobacterals",f:{src:"A,Z",pat:"B",loc:"Extracel·lular",gram:"Gramnegatiu",o2:"Anaerobi facultatiu",mob:"Mòbil",form:"Bacil",mic:"Còlon",med:"Agar MacConkey (lactosa −)"},syn:["Urinària","Nosocomial"],dx:"Swarming en agar nutritiu; ureasa positiva (litiasi).",tx:"Ampicil·lina, cefalosporines o fluoroquinolones; resistent a tetraciclines i nitrofurantoïna.",inc:"Tercer causant d'infecció urinària."},
+{id:"mmor",n:"Morganella morganii",g:"B",cl:"Gracilicuts|Proteobacteris|Gamma|Enterobacterals",f:{src:"A,Z",pat:"B",loc:"Extracel·lular",gram:"Gramnegatiu",o2:"Anaerobi facultatiu",mob:"Mòbil",form:"Bacil",mic:"Còlon",med:"Agar MacConkey (lactosa −)"},syn:["Urinària","Nosocomial"],dx:"Aïllament en agar MacConkey.",tx:"Segons antibiograma (AmpC freqüent).",inc:"Baixa; nosocomial i litiasi urinària."},
+{id:"pret",n:"Providencia rettgeri",g:"B",cl:"Gracilicuts|Proteobacteris|Gamma|Enterobacterals",f:{src:"A,Z",pat:"B",loc:"Extracel·lular",gram:"Gramnegatiu",o2:"Anaerobi facultatiu",mob:"Mòbil",form:"Bacil",mic:"Còlon",med:"Agar MacConkey (lactosa −)"},syn:["Urinària","Nosocomial"],dx:"Aïllament en agar MacConkey.",tx:"Segons antibiograma.",inc:"Baixa, associada a catèters."},
+{id:"ecol",n:"Escherichia coli",g:"B",cl:"Gracilicuts|Proteobacteris|Gamma|Enterobacterals",f:{src:"A,Z",pat:"A,B,C",loc:"Extracel·lular",gram:"Gramnegatiu",o2:"Anaerobi facultatiu",mob:"Mòbil",form:"Bacil",mic:"Còlon",med:"Agar MacConkey (lactosa +)"},syn:["Gastrointestinal","Urinària","Sèpsia","SNC","Renal"],dx:"Aïllament en femta (MacConkey), orina (medi cromogen) i hemocultiu.",tx:"Hidratació en gastroenteritis; fosfomicina en ITU; segons antibiograma en sèpsia.",inc:"Més del 50% de les infeccions urinàries i el 30% de les sèpsies."},
+{id:"shig",n:"Shigella",g:"B",cl:"Gracilicuts|Proteobacteris|Gamma|Enterobacterals",f:{src:"A",pat:"C",loc:"Intracel·lular",gram:"Gramnegatiu",o2:"Anaerobi facultatiu",mob:"Immòbil",form:"Bacil",med:"Brou selenit, agar SS o Hektoen"},syn:["Gastrointestinal","Renal"],dx:"Enriquiment en brou selenit i agar SS o Hektoen.",tx:"Suport vital; cefalosporines de 3a, quinolones o azitromicina si greu.",inc:"Segona causa de mort per diarrea: 164.300 morts anuals."},
+{id:"styp",n:"Salmonella enterica ser. Typhi",g:"B",cl:"Gracilicuts|Proteobacteris|Gamma|Enterobacterals",f:{src:"A",pat:"C",loc:"Intracel·lular",gram:"Gramnegatiu",o2:"Anaerobi facultatiu",mob:"Mòbil",form:"Bacil",med:"Brou selenit, agar SS o Hektoen"},syn:["Síndrome febril","Gastrointestinal","Sèpsia"],dx:"Hemocultiu les primeres setmanes; coprocultiu més tard; seroaglutinació.",tx:"Cefalosporines de 3a o azitromicina; corticoides en formes greus.",inc:"Importada a Catalunya; vacuna per a viatgers."},
+{id:"sent",n:"Salmonella enterica (no-Typhi)",g:"B",cl:"Gracilicuts|Proteobacteris|Gamma|Enterobacterals",f:{src:"A,Z",pat:"C",loc:"Intracel·lular",gram:"Gramnegatiu",o2:"Anaerobi facultatiu",mob:"Mòbil",form:"Bacil",med:"Brou selenit, agar SS o Hektoen"},syn:["Gastrointestinal","Sèpsia"],dx:"Coprocultiu en agar SS o Hektoen (productor d'H₂S).",tx:"Hidratació; antibiòtic només en formes invasives o pacients de risc.",inc:"Segona causa de gastroenteritis bacteriana a Catalunya."},
+{id:"yent",n:"Yersinia enterocolitica",g:"B",cl:"Gracilicuts|Proteobacteris|Gamma|Enterobacterals",f:{src:"Z",pat:"C",loc:"Intracel·lular",gram:"Gramnegatiu",o2:"Anaerobi facultatiu",mob:"Mòbil",form:"Bacil",med:"Agar CIN"},syn:["SNC","Gastrointestinal","Limfàtica","Osteoarticular"],dx:"Coprocultiu en agar CIN (cefsulodina, Irgasan, novobiocina).",tx:"Suport vital; fluoroquinolones en casos greus.",inc:"Cinquena causa de gastroenteritis bacteriana a Catalunya."},
+{id:"ypes",n:"Yersinia pestis",g:"B",cl:"Gracilicuts|Proteobacteris|Gamma|Enterobacterals",f:{src:"Z",pat:"A",loc:"Intracel·lular",gram:"Gramnegatiu",o2:"Anaerobi facultatiu",mob:"Immòbil",form:"Bacil"},vec:["Puça"],syn:["Limfàtica","Sèpsia","Pneumònia"],dx:"Cultiu o PCR (gens pla i caf1) en sang, esput o aspirat de gangli.",tx:"Estreptomicina o gentamicina; doxiciclina o quinolones com a alternativa.",inc:"Plaga de Justinià i Mort Negra; focus actuals a Àfrica, Àsia i Amèrica."},
+{id:"ahyd",n:"Aeromonas hydrophila",g:"B",cl:"Gracilicuts|Proteobacteris|Gamma|Aeromonadals",f:{src:"Z",pat:"B",loc:"Extracel·lular",gram:"Gramnegatiu",o2:"Anaerobi facultatiu",mob:"Mòbil",form:"Bacil",med:"Agar MacConkey"},syn:["Gastrointestinal","Pell i parts toves","Sèpsia"],dx:"Aïllament en femta, ferida o hemocultiu; oxidasa positiva.",tx:"Fluoroquinolones, cefalosporines de 2a-3a, cotrimoxazole o aminoglicòsids.",inc:"Baixa; sobretot en infants i immunodeprimits."},
+{id:"vcho",n:"Vibrio cholerae",g:"B",cl:"Gracilicuts|Proteobacteris|Gamma|Vibrionals",f:{src:"A,Z",pat:"A",loc:"Extracel·lular",gram:"Gramnegatiu",o2:"Anaerobi facultatiu",mob:"Mòbil",form:"Coma",med:"Agar TCBS"},syn:["Gastrointestinal","Toxínica"],dx:"Coprocultiu en TCBS amb aigua peptonada; serotipatge O1, Ogawa/Inaba.",tx:"Rehidratació (EV i després oral amb glucosa i potassi); doxiciclina escurça l'excreció.",inc:"Uns 120.000 morts anuals; set pandèmies des del 1817."},
+{id:"vpar",n:"Vibrio parahaemolyticus",g:"B",cl:"Gracilicuts|Proteobacteris|Gamma|Vibrionals",f:{src:"Z",pat:"B",loc:"Extracel·lular",gram:"Gramnegatiu",o2:"Anaerobi facultatiu",mob:"Mòbil",form:"Coma",med:"Agar TCBS"},syn:["Gastrointestinal"],dx:"Coprocultiu en TCBS; antecedent de marisc cru.",tx:"Rehidratació; doxiciclina si cal.",inc:"Lligada al consum de marisc; creix amb la temperatura de l'aigua."},
+{id:"vvul",n:"Vibrio vulnificus",g:"B",cl:"Gracilicuts|Proteobacteris|Gamma|Vibrionals",f:{src:"Z",pat:"B",loc:"Extracel·lular",gram:"Gramnegatiu",o2:"Anaerobi facultatiu",mob:"Mòbil",form:"Coma",med:"Agar TCBS"},syn:["Pell i parts toves","Sèpsia"],dx:"Hemocultiu i cultiu de la ferida.",tx:"Doxiciclina + ceftriaxona; desbridament.",inc:"Rar però amb mortalitat alta en hepatòpates."},
+{id:"smal",n:"Stenotrophomonas maltophilia",g:"B",cl:"Gracilicuts|Proteobacteris|Gamma|Xantomonadals",f:{src:"S",pat:"B",loc:"Extracel·lular",gram:"Gramnegatiu",o2:"Aerobi",mob:"Mòbil",form:"Bacil",med:"Agar MacConkey (lactosa −)"},syn:["SNC","Nosocomial","Pneumònia","Sèpsia","Immunodeprimit"],dx:"Cultiu en MacConkey; oxidasa negativa.",tx:"Cotrimoxazole; alternatives: colistina, tigeciclina. Multiresistent.",inc:"Quart patogen en incidència de brots nosocomials en UCI."},
+{id:"paer",n:"Pseudomonas aeruginosa",g:"B",cl:"Gracilicuts|Proteobacteris|Gamma|Pseudomonadals",f:{src:"S",pat:"B",loc:"Extracel·lular",gram:"Gramnegatiu",o2:"Aerobi",mob:"Mòbil",form:"Bacil",med:"Agar MacConkey (lactosa −)"},syn:["SNC","Nosocomial","Pneumònia","Urinària","Pell i parts toves","Sèpsia","Ocular","Immunodeprimit"],dx:"Cultiu en MacConkey, pigment piocianina, oxidasa positiva.",tx:"Ceftazidima, piperacil·lina-tazobactam, meropenem, ceftolozà-tazobactam; grup ESKAPE.",inc:"Patogen nosocomial major, sobretot en ventilació mecànica i fibrosi quística."},
+{id:"abau",n:"Acinetobacter baumannii",g:"B",cl:"Gracilicuts|Proteobacteris|Gamma|Pseudomonadals",f:{src:"S",pat:"B",loc:"Extracel·lular",gram:"Gramnegatiu",o2:"Aerobi",mob:"Immòbil",form:"Cocobacil",med:"Agar MacConkey (lactosa −)"},syn:["SNC","Nosocomial","Pneumònia","Sèpsia","Pell i parts toves"],dx:"Cultiu; oxidasa negativa; cocobacils en parelles.",tx:"Carbapenems o colistina; sovint multiresistent (grup ESKAPE).",inc:"Brots nosocomials en UCI, difícil d'eradicar de l'entorn."},
+{id:"mcat",n:"Moraxella catarrhalis",g:"B",cl:"Gracilicuts|Proteobacteris|Gamma|Pseudomonadals",f:{src:"A",pat:"B",loc:"Extracel·lular",gram:"Gramnegatiu",o2:"Aerobi",mob:"Immòbil",form:"Diplococ",mic:"Nasofaringe"},syn:["Respiratòria alta","Pneumònia"],dx:"Cultiu d'esput o exsudat; oxidasa positiva.",tx:"Amoxicil·lina-clavulànic, cefalosporines o macròlids (produeix betalactamasa).",inc:"Causa freqüent d'otitis mitjana i reaguditzacions de MPOC."},
+{id:"chom",n:"Cardiobacterium hominis",g:"B",cl:"Gracilicuts|Proteobacteris|Gamma|Cardiobacterals",f:{src:"A",pat:"B",loc:"Extracel·lular",gram:"Gramnegatiu",o2:"Microaeròfil",mob:"Immòbil",form:"Pleomòrfic",mic:"Orofaringe",med:"Agar xocolata"},syn:["Cardiovascular"],dx:"Hemocultius prolongats (grup HACEK).",tx:"Ceftriaxona.",inc:"Endocarditis subaguda, poc freqüent."},
+{id:"pmul",n:"Pasteurella multocida",g:"B",cl:"Gracilicuts|Proteobacteris|Gamma|Pasteurel·lals",f:{src:"Z",pat:"B",loc:"Extracel·lular",gram:"Gramnegatiu",o2:"Anaerobi facultatiu",mob:"Immòbil",form:"Cocobacil"},syn:["Pell i parts toves","Osteoarticular"],dx:"Cultiu de la ferida; antecedent de mossegada de gat o gos.",tx:"Amoxicil·lina-clavulànic.",inc:"Freqüent en mossegades d'animals domèstics."},
+{id:"hinf",n:"Haemophilus influenzae",g:"B",cl:"Gracilicuts|Proteobacteris|Gamma|Pasteurel·lals",f:{src:"A",pat:"B",loc:"Extracel·lular",gram:"Gramnegatiu",o2:"Microaeròfil",mob:"Immòbil",form:"Cocobacil",mic:"Orofaringe",med:"Agar xocolata"},syn:["Respiratòria alta","Pneumònia","SNC","Sèpsia"],dx:"Cultiu en agar xocolata (factors X i V); antigen capsular.",tx:"Amoxicil·lina-clavulànic o cefalosporines de 3a. Vacuna conjugada Hib.",inc:"Ha caigut molt amb la vacuna Hib; persisteix el no tipable en MPOC."},
+{id:"hduc",n:"Haemophilus ducreyi",g:"B",cl:"Gracilicuts|Proteobacteris|Gamma|Pasteurel·lals",f:{src:"A",pat:"B",loc:"Extracel·lular",gram:"Gramnegatiu",o2:"Microaeròfil",mob:"Immòbil",form:"Cocobacil",med:"Agar xocolata enriquit"},syn:["ITS i urogenital"],dx:"Cultiu difícil; diagnòstic sovint clínic (xancre tou dolorós).",tx:"Azitromicina o ceftriaxona en dosi única.",inc:"Rar a Europa; endèmic en zones tropicals."},
+{id:"aact",n:"Aggregatibacter actinomycetemcomitans",g:"B",cl:"Gracilicuts|Proteobacteris|Gamma|Pasteurel·lals",f:{src:"A",pat:"C",loc:"Extracel·lular",gram:"Gramnegatiu",o2:"Anaerobi facultatiu",mob:"Immòbil",form:"Bacil",mic:"Orofaringe"},syn:["Cardiovascular","Abscessos i infecció mixta"],dx:"Hemocultius prolongats (grup HACEK).",tx:"Ceftriaxona; drenatge si abscés.",inc:"Periodontitis juvenil i endocarditis subaguda."},
+{id:"lpne",n:"Legionella pneumophila",g:"B",cl:"Gracilicuts|Proteobacteris|Gamma|Legionel·lals",f:{src:"S",pat:"B",loc:"Intracel·lular",gram:"Gramnegatiu",o2:"Aerobi",mob:"Mòbil",form:"Bacil",med:"Agar BCYE"},syn:["Pneumònia"],dx:"Antigen en orina (ICT); cultiu en agar BCYE; PCR.",tx:"Azitromicina o levofloxacina.",inc:"Brots lligats a torres de refrigeració i aigua sanitària."},
+{id:"cbur",n:"Coxiella burnetii",g:"B",cl:"Gracilicuts|Proteobacteris|Gamma|Legionel·lals",f:{src:"Z",pat:"B",loc:"Intracel·lular",gram:"Gramnegatiu",o2:"Aerobi",mob:"Immòbil",form:"Bacil",med:"Cultiu cel·lular (shell vial)"},vec:["Paparra dura"],syn:["SNC","Síndrome febril","Pneumònia","Hepatobiliar","Cardiovascular"],dx:"Serologia (fases I i II); PCR.",tx:"Doxiciclina; doxiciclina + hidroxicloroquina en formes cròniques.",inc:"Febre Q: brots per aerosols de bestiar, sobretot oví i cabrum."}
+]);
+window.SP=(window.SP||[]).concat([
+{id:"bcep",n:"Burkholderia cepacia",g:"B",cl:"Gracilicuts|Proteobacteris|Beta|Burkholderials",f:{src:"S",pat:"B",loc:"Extracel·lular",gram:"Gramnegatiu",o2:"Aerobi",mob:"Mòbil",form:"Bacil",med:"Agar MacConkey (lactosa −)"},syn:["Pneumònia","Immunodeprimit","Nosocomial"],dx:"Cultiu d'esput; oxidasa positiva.",tx:"Cotrimoxazole o meropenem; multiresistent intrínsec.",inc:"Greu en fibrosi quística i malaltia granulomatosa crònica."},
+{id:"axyl",n:"Achromobacter xylosoxidans",g:"B",cl:"Gracilicuts|Proteobacteris|Beta|Burkholderials",f:{src:"S",pat:"B",loc:"Extracel·lular",gram:"Gramnegatiu",o2:"Aerobi",mob:"Mòbil",form:"Bacil",med:"Agar MacConkey (lactosa −)"},syn:["Pneumònia","Immunodeprimit","Nosocomial"],dx:"Cultiu; oxidasa positiva.",tx:"Cotrimoxazole, piperacil·lina-tazobactam o meropenem.",inc:"Colonitza aigües i material hospitalari; fibrosi quística."},
+{id:"afae",n:"Alcaligenes faecalis",g:"B",cl:"Gracilicuts|Proteobacteris|Beta|Burkholderials",f:{src:"S",pat:"B",loc:"Extracel·lular",gram:"Gramnegatiu",o2:"Aerobi",mob:"Mòbil",form:"Bacil",med:"Agar MacConkey (lactosa −)"},syn:["Immunodeprimit","Nosocomial"],dx:"Cultiu; patogenicitat baixa.",tx:"Piperacil·lina-tazobactam o carbapenem segons antibiograma.",inc:"Rar; colonitza la pell de manera transitòria."},
+{id:"bper",n:"Bordetella pertussis",g:"B",cl:"Gracilicuts|Proteobacteris|Beta|Burkholderials",f:{src:"A",pat:"A",loc:"Extracel·lular",gram:"Gramnegatiu",o2:"Aerobi",mob:"Immòbil",form:"Cocobacil",med:"Agar Bordet-Gengou / Regan-Lowe"},syn:["SNC","Respiratòria alta","Pneumònia","Toxínica"],dx:"PCR d'aspirat nasofaringi; cultiu en medi específic.",tx:"Azitromicina (redueix la transmissió). Vacuna acel·lular (DTPa) i en embarassades.",inc:"Molt contagiosa; repunts periòdics tot i la vacunació."},
+{id:"ngon",n:"Neisseria gonorrhoeae",g:"B",cl:"Gracilicuts|Proteobacteris|Beta|Neisserials",f:{src:"A",pat:"C",loc:"Extracel·lular",gram:"Gramnegatiu",o2:"Aerobi",mob:"Immòbil",form:"Diplococ",med:"Agar Thayer-Martin"},syn:["Congènita","ITS i urogenital","Osteoarticular","Ocular"],dx:"Gram d'exsudat uretral, cultiu en Thayer-Martin i PCR.",tx:"Ceftriaxona IM (sovint amb azitromicina); vigilar resistències.",inc:"Increment sostingut a Catalunya."},
+{id:"nmen",n:"Neisseria meningitidis",g:"B",cl:"Gracilicuts|Proteobacteris|Beta|Neisserials",f:{src:"A",pat:"A",loc:"Extracel·lular",gram:"Gramnegatiu",o2:"Aerobi",mob:"Immòbil",form:"Diplococ",mic:"Orofaringe",med:"Agar Thayer-Martin"},syn:["SNC","Sèpsia"],dx:"Gram i cultiu de LCR i sang; PCR.",tx:"Ceftriaxona; profilaxi de contactes amb rifampicina o ciprofloxacina. Vacunes A, B, C, W, Y.",inc:"Colonitza el 10% de la població; afecta sobretot infants i joves."},
+{id:"ecor",n:"Eikenella corrodens",g:"B",cl:"Gracilicuts|Proteobacteris|Beta|Neisserials",f:{src:"A",pat:"B",loc:"Extracel·lular",gram:"Gramnegatiu",o2:"Anaerobi facultatiu",mob:"Immòbil",form:"Bacil",mic:"Orofaringe"},syn:["Cardiovascular","Pell i parts toves"],dx:"Hemocultius prolongats (grup HACEK); colònies que corroeixen l'agar.",tx:"Amoxicil·lina-clavulànic o ceftriaxona.",inc:"Mossegades humanes i endocarditis."},
+{id:"kkin",n:"Kingella kingae",g:"B",cl:"Gracilicuts|Proteobacteris|Beta|Neisserials",f:{src:"A",pat:"B",loc:"Extracel·lular",gram:"Gramnegatiu",o2:"Anaerobi facultatiu",mob:"Immòbil",form:"Bacil",mic:"Orofaringe"},syn:["Osteoarticular","Cardiovascular"],dx:"PCR i hemocultius (grup HACEK); inocular líquid articular en flascó d'hemocultiu.",tx:"Betalactàmics (amoxicil·lina o ceftriaxona).",inc:"Primera causa d'artritis sèptica en infants petits."},
+{id:"bmel",n:"Brucella melitensis",g:"B",cl:"Gracilicuts|Proteobacteris|Alfa|Rizobials",f:{src:"Z",pat:"A",loc:"Intracel·lular",gram:"Gramnegatiu",o2:"Aerobi",mob:"Immòbil",form:"Cocobacil"},syn:["SNC","Síndrome febril","Osteoarticular","Cardiovascular"],dx:"Hemocultiu prolongat; rosa de Bengala i seroaglutinació. Risc per al laboratori.",tx:"Doxiciclina + rifampicina o estreptomicina, 6 setmanes.",inc:"Febre de Malta; lligada a lactis crus de cabra i ovella."},
+{id:"bhen",n:"Bartonella henselae",g:"B",cl:"Gracilicuts|Proteobacteris|Alfa|Rizobials",f:{src:"Z",pat:"A",loc:"Intracel·lular",gram:"Gramnegatiu",o2:"Aerobi",mob:"Immòbil",form:"Bacil"},vec:["Puça"],syn:["Limfàtica","Síndrome febril","Immunodeprimit","Cardiovascular"],dx:"Serologia i PCR de gangli; cultiu molt exigent.",tx:"Azitromicina; doxiciclina + rifampicina en formes greus.",inc:"Malaltia per esgarrapada de gat; angiomatosi bacil·lar en sida."},
+{id:"bqui",n:"Bartonella quintana",g:"B",cl:"Gracilicuts|Proteobacteris|Alfa|Rizobials",f:{src:"A",pat:"A",loc:"Intracel·lular",gram:"Gramnegatiu",o2:"Aerobi",mob:"Immòbil",form:"Bacil"},vec:["Poll"],syn:["Síndrome febril","Cardiovascular"],dx:"Serologia, PCR i hemocultiu prolongat.",tx:"Doxiciclina + gentamicina.",inc:"Febre de les trinxeres; reemergent en persones sense llar."},
+{id:"bbac",n:"Bartonella bacilliformis",g:"B",cl:"Gracilicuts|Proteobacteris|Alfa|Rizobials",f:{src:"A",pat:"A",loc:"Intracel·lular",gram:"Gramnegatiu",o2:"Aerobi",mob:"Immòbil",form:"Bacil"},vec:["Flebòtom"],syn:["Síndrome febril","Pell i parts toves"],dx:"Frotis de sang (Giemsa) en la fase aguda; serologia.",tx:"Ciprofloxacina o cloramfenicol (febre d'Oroya); azitromicina en la berruga peruana.",inc:"Andes del Perú, Equador i Colòmbia."},
+{id:"rcon",n:"Rickettsia conorii",g:"B",cl:"Gracilicuts|Proteobacteris|Alfa|Rickettsials",f:{src:"Z",pat:"A",loc:"Intracel·lular",gram:"Gramnegatiu",o2:"Aerobi",mob:"Immòbil",form:"Pleomòrfic",med:"Cultiu cel·lular (shell vial)"},vec:["Paparra dura"],syn:["SNC","Síndrome febril","Pell i parts toves"],dx:"Clínica (taca negra i exantema) i serologia; PCR de la lesió.",tx:"Doxiciclina.",inc:"Febre botonosa mediterrània: endèmica a Catalunya, l'estiu."},
+{id:"rric",n:"Rickettsia rickettsii",g:"B",cl:"Gracilicuts|Proteobacteris|Alfa|Rickettsials",f:{src:"Z",pat:"A",loc:"Intracel·lular",gram:"Gramnegatiu",o2:"Aerobi",mob:"Immòbil",form:"Pleomòrfic",med:"Cultiu cel·lular (shell vial)"},vec:["Paparra dura"],syn:["Síndrome febril","Pell i parts toves"],dx:"Serologia i PCR; tractament empíric davant la sospita.",tx:"Doxiciclina (també en infants).",inc:"Febre maculosa de les Muntanyes Rocoses; mortalitat alta sense tractament."},
+{id:"rslo",n:"Rickettsia slovaca",g:"B",cl:"Gracilicuts|Proteobacteris|Alfa|Rickettsials",f:{src:"Z",pat:"A",loc:"Intracel·lular",gram:"Gramnegatiu",o2:"Aerobi",mob:"Immòbil",form:"Pleomòrfic"},vec:["Paparra dura"],syn:["SNC","Síndrome febril","Pell i parts toves","Limfàtica"],dx:"Clínica (TIBOLA: escara al cuir cabellut i adenopaties) i serologia.",tx:"Doxiciclina o azitromicina.",inc:"Malaltia emergent a Europa, també a Catalunya."},
+{id:"rpro",n:"Rickettsia prowazekii",g:"B",cl:"Gracilicuts|Proteobacteris|Alfa|Rickettsials",f:{src:"A",pat:"A",loc:"Intracel·lular",gram:"Gramnegatiu",o2:"Aerobi",mob:"Immòbil",form:"Pleomòrfic"},vec:["Poll"],syn:["Síndrome febril","Pell i parts toves"],dx:"Serologia; antecedent epidèmic.",tx:"Doxiciclina.",inc:"Tifus epidèmic, lligat a guerres i amuntegament; recidiva (Brill-Zinsser)."},
+{id:"rtyp",n:"Rickettsia typhi",g:"B",cl:"Gracilicuts|Proteobacteris|Alfa|Rickettsials",f:{src:"Z",pat:"A",loc:"Intracel·lular",gram:"Gramnegatiu",o2:"Aerobi",mob:"Immòbil",form:"Pleomòrfic"},vec:["Puça"],syn:["Síndrome febril","Pell i parts toves"],dx:"Serologia.",tx:"Doxiciclina.",inc:"Tifus murí, endèmic en ports i àrees urbanes amb rosegadors."},
+{id:"otsu",n:"Orientia tsutsugamushi",g:"B",cl:"Gracilicuts|Proteobacteris|Alfa|Rickettsials",f:{src:"Z",pat:"A",loc:"Intracel·lular",gram:"Gramnegatiu",o2:"Aerobi",mob:"Immòbil",form:"Pleomòrfic"},vec:["Àcar trombicúlid"],syn:["Síndrome febril","Pell i parts toves"],dx:"Serologia; escara d'inoculació.",tx:"Doxiciclina o azitromicina.",inc:"Tifus dels matolls: Àsia, Oceania i nord d'Austràlia."},
+{id:"apha",n:"Anaplasma phagocytophilum",g:"B",cl:"Gracilicuts|Proteobacteris|Alfa|Rickettsials",f:{src:"Z",pat:"A",loc:"Intracel·lular",gram:"Gramnegatiu",o2:"Aerobi",mob:"Immòbil",form:"Pleomòrfic"},vec:["Paparra dura"],syn:["Síndrome febril","Hepatobiliar"],dx:"Mòrules en neutròfils, PCR i serologia; sense exantema.",tx:"Doxiciclina.",inc:"27 casos descrits al nord i l'est d'Europa; dos a la Península."},
+{id:"bcer",n:"Bacillus cereus",g:"B",cl:"Terrabacteris|Firmicuts|Bacil·lals",f:{src:"S,Z",pat:"B",loc:"Extracel·lular",gram:"Grampositiu",o2:"Anaerobi facultatiu",mob:"Mòbil",form:"Bacil esporulat"},syn:["Gastrointestinal","Toxínica","Ocular"],dx:"Cultiu d'aliment i femta; clínica emètica o diarreica.",tx:"Suport; vancomicina en infeccions invasives.",inc:"Intoxicació alimentària clàssica de l'arròs cuit i reescalfat."},
+{id:"bant",n:"Bacillus anthracis",g:"B",cl:"Terrabacteris|Firmicuts|Bacil·lals",f:{src:"Z",pat:"A",loc:"Extracel·lular",gram:"Grampositiu",o2:"Anaerobi facultatiu",mob:"Immòbil",form:"Bacil esporulat"},syn:["Pell i parts toves","Pneumònia","Gastrointestinal","Sèpsia","Toxínica"],dx:"Gram i cultiu de la lesió o sang; PCR. Risc biològic.",tx:"Ciprofloxacina o doxiciclina + clindamicina; antitoxina.",inc:"Càrbol: rara; arma biològica potencial."},
+{id:"lmon",n:"Listeria monocytogenes",g:"B",cl:"Terrabacteris|Firmicuts|Bacil·lals",f:{src:"Z",pat:"B",loc:"Intracel·lular",gram:"Grampositiu",o2:"Anaerobi facultatiu",mob:"Mòbil",form:"Bacil"},syn:["SNC","Sèpsia","Congènita","Gastrointestinal","Immunodeprimit"],dx:"Hemocultiu i cultiu de LCR; creix en fred (enriquiment).",tx:"Ampicil·lina + gentamicina (resistent a cefalosporines).",inc:"Brots per aliments refrigerats; greu en embarassades i gent gran."},
+{id:"saur",n:"Staphylococcus aureus",g:"B",cl:"Terrabacteris|Firmicuts|Bacil·lals",f:{src:"A",pat:"A,B,C",loc:"Extracel·lular",gram:"Grampositiu",o2:"Anaerobi facultatiu",mob:"Immòbil",form:"Coc en raïm",mic:"Nasofaringe, pell",med:"Agar Chapman, agar sang (hemòlisi β)"},syn:["SNC","Pell i parts toves","Osteoarticular","Sèpsia","Cardiovascular","Pneumònia","Toxínica","Nosocomial"],dx:"Cultiu; coagulasa positiva; detecció de PBP2a per a MRSA.",tx:"Cloxacil·lina; vancomicina o daptomicina si MRSA. Grup ESKAPE.",inc:"Primer causant d'infeccions de pell, os i endocarditis."},
+{id:"sepi",n:"Staphylococcus epidermidis",g:"B",cl:"Terrabacteris|Firmicuts|Bacil·lals",f:{src:"A",pat:"B",loc:"Extracel·lular",gram:"Grampositiu",o2:"Anaerobi facultatiu",mob:"Immòbil",form:"Coc en raïm",mic:"Pell, nasofaringe",med:"Agar Chapman"},syn:["Sèpsia","Nosocomial","Cardiovascular"],dx:"Hemocultius; cal distingir contaminació de infecció real (coagulasa negativa).",tx:"Vancomicina; retirada del material protètic (biofilm).",inc:"Primer causant d'infecció de catèters i pròtesis."},
+{id:"ssap",n:"Staphylococcus saprophyticus",g:"B",cl:"Terrabacteris|Firmicuts|Bacil·lals",f:{src:"A",pat:"B",loc:"Extracel·lular",gram:"Grampositiu",o2:"Anaerobi facultatiu",mob:"Immòbil",form:"Coc en raïm",mic:"Urogenital",med:"Agar Chapman"},syn:["Urinària"],dx:"Urocultiu; coagulasa negativa, resistent a novobiocina.",tx:"Fosfomicina o cotrimoxazole.",inc:"Segona causa d'ITU en dones joves."},
+{id:"slug",n:"Staphylococcus lugdunensis",g:"B",cl:"Terrabacteris|Firmicuts|Bacil·lals",f:{src:"A",pat:"B",loc:"Extracel·lular",gram:"Grampositiu",o2:"Anaerobi facultatiu",mob:"Immòbil",form:"Coc en raïm",mic:"Pell",med:"Agar Chapman"},syn:["Cardiovascular","Pell i parts toves"],dx:"Hemocultiu; coagulasa negativa però agressiu com S. aureus.",tx:"Cloxacil·lina o vancomicina.",inc:"Endocarditis destructiva poc freqüent."},
+{id:"lact",n:"Lactobacillus",g:"B",cl:"Terrabacteris|Firmicuts|Lactobacil·lals",f:{src:"A,Z",pat:"B",loc:"Extracel·lular",gram:"Grampositiu",o2:"Anaerobi facultatiu",mob:"Immòbil",form:"Bacil",mic:"Vagina, còlon"},syn:["Sèpsia"],dx:"Cultiu; manté el pH àcid vaginal.",tx:"Rarament cal tractar; penicil·lina + aminoglicòsid si bacterièmia.",inc:"Protector; infecció només en immunodeprimits."},
+{id:"svir",n:"Streptococcus grup viridans",g:"B",cl:"Terrabacteris|Firmicuts|Lactobacil·lals",f:{src:"A,Z",pat:"B",loc:"Extracel·lular",gram:"Grampositiu",o2:"Microaeròfil",mob:"Immòbil",form:"Coc en cadena",mic:"Orofaringe",med:"Agar sang (hemòlisi α)"},syn:["Cardiovascular","Abscessos i infecció mixta","Sèpsia"],dx:"Hemocultius; hemòlisi α, resistent a l'optoquina.",tx:"Penicil·lina ± gentamicina en endocarditis.",inc:"Causa clàssica d'endocarditis subaguda sobre vàlvula danyada."},
+{id:"smut",n:"Streptococcus mutans",g:"B",cl:"Terrabacteris|Firmicuts|Lactobacil·lals",f:{src:"A",pat:"B",loc:"Extracel·lular",gram:"Grampositiu",o2:"Microaeròfil",mob:"Immòbil",form:"Coc en cadena",mic:"Orofaringe",med:"Agar sang (hemòlisi α)"},syn:["Cardiovascular"],dx:"Placa dental; hemocultiu en endocarditis.",tx:"Penicil·lina; higiene bucal com a prevenció.",inc:"Principal agent de la càries dental."},
+{id:"spne",n:"Streptococcus pneumoniae",g:"B",cl:"Terrabacteris|Firmicuts|Lactobacil·lals",f:{src:"A",pat:"A,B",loc:"Extracel·lular",gram:"Grampositiu",o2:"Microaeròfil",mob:"Immòbil",form:"Diplococ encapsulat",mic:"Orofaringe",med:"Agar sang (hemòlisi α)"},syn:["Pneumònia","Respiratòria alta","SNC","Sèpsia"],dx:"Antigen en orina (ICT); cultiu d'esput, sang o LCR; sensible a l'optoquina.",tx:"Amoxicil·lina o ceftriaxona. Vacunes conjugades i de polisacàrids.",inc:"Primera causa de pneumònia de la comunitat i de meningitis en adults."},
+{id:"spyo",n:"Streptococcus pyogenes",g:"B",cl:"Terrabacteris|Firmicuts|Lactobacil·lals",f:{src:"A",pat:"A,B,C",loc:"Extracel·lular",gram:"Grampositiu",o2:"Microaeròfil",mob:"Immòbil",form:"Coc en cadena",mic:"Orofaringe",med:"Agar sang (hemòlisi β)"},syn:["Respiratòria alta","Pell i parts toves","Toxínica","Cardiovascular","Renal","Sèpsia"],dx:"Test ràpid d'antigen i cultiu de frotis faringi (criteris de Centor); ASLO en seqüeles.",tx:"Penicil·lina (previn la febre reumàtica); clindamicina afegida en xoc tòxic.",inc:"Faringitis molt freqüent; repunt de formes invasives."},
+{id:"saga",n:"Streptococcus agalactiae",g:"B",cl:"Terrabacteris|Firmicuts|Lactobacil·lals",f:{src:"A",pat:"A,B",loc:"Extracel·lular",gram:"Grampositiu",o2:"Microaeròfil",mob:"Immòbil",form:"Coc en cadena",mic:"Còlon, vagina",med:"Agar Granada, brou Todd-Hewitt"},syn:["Congènita","Sèpsia","SNC","Urinària"],dx:"Cribratge vaginorectal a les 35-37 setmanes en agar Granada; test CAMP positiu.",tx:"Penicil·lina; profilaxi intrapart en portadores.",inc:"Primera causa de sèpsia neonatal precoç."},
+{id:"sgal",n:"Streptococcus gallolyticus",g:"B",cl:"Terrabacteris|Firmicuts|Lactobacil·lals",f:{src:"A,Z",pat:"B",loc:"Extracel·lular",gram:"Grampositiu",o2:"Microaeròfil",mob:"Immòbil",form:"Coc en cadena",mic:"Còlon",med:"Agar sang (hemòlisi γ)"},syn:["Cardiovascular","Sèpsia","Oncogènica"],dx:"Hemocultiu; obliga a descartar neoplàsia de còlon.",tx:"Penicil·lina ± gentamicina.",inc:"Endocarditis associada a càncer colorectal."},
+{id:"efae",n:"Enterococcus faecalis",g:"B",cl:"Terrabacteris|Firmicuts|Lactobacil·lals",f:{src:"A,Z",pat:"B",loc:"Extracel·lular",gram:"Grampositiu",o2:"Microaeròfil",mob:"Immòbil",form:"Coc en cadena",mic:"Còlon",med:"Agar sang (hemòlisi γ)"},syn:["Urinària","Cardiovascular","Sèpsia","Abscessos i infecció mixta","Nosocomial"],dx:"Urocultiu i hemocultiu; grup D de Lancefield.",tx:"Ampicil·lina ± gentamicina o ceftriaxona en endocarditis.",inc:"Causa freqüent d'ITU nosocomial i endocarditis."},
+{id:"efac",n:"Enterococcus faecium",g:"B",cl:"Terrabacteris|Firmicuts|Lactobacil·lals",f:{src:"A,Z",pat:"B",loc:"Extracel·lular",gram:"Grampositiu",o2:"Microaeròfil",mob:"Immòbil",form:"Coc en cadena",mic:"Còlon",med:"Agar sang (hemòlisi γ)"},syn:["Urinària","Cardiovascular","Sèpsia","Nosocomial"],dx:"Cultiu; cribratge de portadors de VRE.",tx:"Linezolid o daptomicina si resistent a vancomicina. Grup ESKAPE.",inc:"Vigilància específica pels enterococs resistents a vancomicina."},
+{id:"erhu",n:"Erysipelothrix rhusiopathiae",g:"B",cl:"Terrabacteris|Firmicuts|Erisipelotricals",f:{src:"Z",pat:"B",loc:"Extracel·lular",gram:"Grampositiu",o2:"Microaeròfil",mob:"Immòbil",form:"Bacil",med:"Agar sang (hemòlisi α)"},syn:["Pell i parts toves","Cardiovascular","Sèpsia"],dx:"Biòpsia cutània i cultiu; exposició professional (carnissers, pescadors).",tx:"Penicil·lina; resistent a vancomicina.",inc:"Erisipeloide, malaltia professional poc freqüent."},
+{id:"ctra",n:"Chlamydia trachomatis",g:"B",cl:"Gracilicuts|Planctobacteris|Clamidials",f:{src:"A",pat:"C",loc:"Intracel·lular",gram:"Gramnegatiu",o2:"Anaerobi",mob:"Immòbil",form:"Coc",med:"Cultiu cel·lular (shell vial)"},syn:["ITS i urogenital","Ocular","Limfàtica","Congènita"],dx:"PCR d'orina o frotis; serologia en limfogranuloma.",tx:"Doxiciclina o azitromicina; 21 dies en limfogranuloma veneri.",inc:"ITS bacteriana més freqüent; tracoma, primera causa de ceguesa evitable."},
+{id:"cpne",n:"Chlamydia pneumoniae",g:"B",cl:"Gracilicuts|Planctobacteris|Clamidials",f:{src:"A,Z",pat:"C",loc:"Intracel·lular",gram:"Gramnegatiu",o2:"Anaerobi",mob:"Immòbil",form:"Coc",med:"Cultiu cel·lular (shell vial)"},syn:["Pneumònia","Respiratòria alta"],dx:"PCR respiratòria; serologia.",tx:"Doxiciclina o macròlids.",inc:"Pneumònia atípica, sovint en joves."},
+{id:"cpsi",n:"Chlamydia psittaci",g:"B",cl:"Gracilicuts|Planctobacteris|Clamidials",f:{src:"Z",pat:"C",loc:"Intracel·lular",gram:"Gramnegatiu",o2:"Anaerobi",mob:"Immòbil",form:"Coc",med:"Cultiu cel·lular (shell vial)"},syn:["Pneumònia","Síndrome febril"],dx:"PCR i serologia; antecedent de contacte amb ocells.",tx:"Doxiciclina.",inc:"Psitacosi: brots en criadors i botigues d'ocells."},
+{id:"mpne",n:"Mycoplasma pneumoniae",g:"B",cl:"Terrabacteris|Firmicuts|Mol·licuts",f:{src:"A",pat:"C",loc:"Extracel·lular",par:"Sense paret cel·lular (mol·licuts)",o2:"Microaeròfil",mob:"Immòbil",form:"Pleomòrfic",mic:"Orofaringe"},syn:["Pneumònia","Respiratòria alta"],dx:"PCR respiratòria; seroaglutinació amb làtex (dues mostres).",tx:"Macròlids o doxiciclina (sense paret: betalactàmics inactius).",inc:"Pneumònia atípica amb onades epidèmiques cada pocs anys."},
+{id:"mgen",n:"Mycoplasma genitalium",g:"B",cl:"Terrabacteris|Firmicuts|Mol·licuts",f:{src:"A",pat:"C",loc:"Extracel·lular",par:"Sense paret cel·lular (mol·licuts)",o2:"Microaeròfil",mob:"Immòbil",form:"Pleomòrfic",mic:"Urogenital"},syn:["ITS i urogenital"],dx:"PCR en orina o frotis, amb estudi de resistència a macròlids.",tx:"Azitromicina i, si resistència, moxifloxacina.",inc:"Causa creixent d'uretritis no gonocòccica."},
+{id:"mhom",n:"Mycoplasma hominis",g:"B",cl:"Terrabacteris|Firmicuts|Mol·licuts",f:{src:"A",pat:"C",loc:"Extracel·lular",par:"Sense paret cel·lular (mol·licuts)",o2:"Microaeròfil",mob:"Immòbil",form:"Pleomòrfic",mic:"Urogenital"},syn:["ITS i urogenital"],dx:"Cultiu específic o PCR.",tx:"Doxiciclina o clindamicina (resistent a macròlids).",inc:"Part de la microbiota urogenital; paper patogènic discutit."},
+{id:"uure",n:"Ureaplasma urealyticum",g:"B",cl:"Terrabacteris|Firmicuts|Mol·licuts",f:{src:"A",pat:"C",loc:"Extracel·lular",par:"Sense paret cel·lular (mol·licuts)",o2:"Microaeròfil",mob:"Immòbil",form:"Pleomòrfic",mic:"Urogenital"},syn:["ITS i urogenital"],dx:"Cultiu amb urea o PCR.",tx:"Doxiciclina o azitromicina.",inc:"Transmissió vertical; relacionat amb displàsia broncopulmonar."},
+{id:"noca",n:"Nocardia",g:"B",cl:"Terrabacteris|Actinobacteris|Actinomicetals",f:{src:"S",pat:"B",loc:"Intracel·lular",gram:"Grampositiu",o2:"Aerobi",mob:"Immòbil",form:"Bacil filamentós"},syn:["Pneumònia","Pell i parts toves","SNC","Immunodeprimit"],dx:"Ziehl-Neelsen modificat (parcialment àcid-alcohol resistent); cultiu lent.",tx:"Cotrimoxazole, sovint amb imipenem o amikacina; tractament llarg.",inc:"Baixa; sobretot en immunodeprimits i trasplantats."},
+{id:"cdip",n:"Corynebacterium diphtheriae",g:"B",cl:"Terrabacteris|Actinobacteris|Actinomicetals",f:{src:"A",pat:"A",loc:"Extracel·lular",gram:"Grampositiu",o2:"Aerobi",mob:"Immòbil",form:"Bacil pleomòrfic",mic:"Orofaringe",med:"Agar Löffler, tel·lurit"},syn:["Respiratòria alta","Toxínica","Cardiovascular"],dx:"Cultiu en medi de tel·lurit i test de toxigenicitat (test d'Elek, PCR del gen tox).",tx:"Antitoxina diftèrica + penicil·lina o eritromicina. Vacuna amb toxoide.",inc:"Pràcticament desapareguda amb la vacunació; casos importats."},
+{id:"cjei",n:"Corynebacterium jeikeium",g:"B",cl:"Terrabacteris|Actinobacteris|Actinomicetals",f:{src:"A",pat:"B",loc:"Extracel·lular",gram:"Grampositiu",o2:"Aerobi",mob:"Immòbil",form:"Bacil pleomòrfic",mic:"Pell"},syn:["Sèpsia","Nosocomial","Immunodeprimit"],dx:"Hemocultiu en portadors de catèter.",tx:"Vancomicina (multiresistent).",inc:"Infeccions de catèter en neutropènics."},
+{id:"cacn",n:"Cutibacterium acnes",g:"B",cl:"Terrabacteris|Actinobacteris|Actinomicetals",f:{src:"A",pat:"B",loc:"Extracel·lular",gram:"Grampositiu",o2:"Anaerobi facultatiu",mob:"Immòbil",form:"Bacil pleomòrfic",mic:"Pell"},syn:["Pell i parts toves","Osteoarticular","Nosocomial"],dx:"Cultiu anòxic prolongat (fins a 14 dies) en infecció protètica.",tx:"Peròxid de benzoil o tetraciclines en acne; penicil·lina o rifampicina en pròtesis.",inc:"Implicat en l'acne i en infeccions de pròtesi d'espatlla."},
+{id:"twhi",n:"Tropheryma whipplei",g:"B",cl:"Terrabacteris|Actinobacteris|Actinomicetals",f:{src:"A",pat:"C",loc:"Intracel·lular",gram:"Grampositiu",o2:"Aerobi",mob:"Immòbil",form:"Bacil",mic:"Intestí",med:"Cultiu cel·lular"},syn:["Gastrointestinal","Osteoarticular","SNC","Cardiovascular"],dx:"Biòpsia duodenal amb macròfags PAS positius; PCR.",tx:"Ceftriaxona seguida de cotrimoxazole durant un any.",inc:"Molt baixa (malaltia de Whipple), sobretot en homes."}
+]);
+window.SP=(window.SP||[]).concat([
+{id:"mfor",n:"Mycobacterium fortuitum",g:"B",cl:"Terrabacteris|Actinobacteris|Micobacteris",f:{src:"S",pat:"B",loc:"Intracel·lular",gram:"Grampositiu (àcid-alcohol resistent)",o2:"Aerobi",mob:"Immòbil",form:"Bacil",med:"Löwenstein-Jensen, MGIT"},syn:["Pell i parts toves","Immunodeprimit","Nosocomial"],dx:"Ziehl-Neelsen i cultiu ràpid (<7 dies); identificació per MALDI-TOF o seqüenciació.",tx:"Combinació segons antibiograma: amikacina, claritromicina, quinolones.",inc:"Infeccions de ferida i de catèter; micobacteri ambiental."},
+{id:"mabs",n:"Mycobacterium abscessus",g:"B",cl:"Terrabacteris|Actinobacteris|Micobacteris",f:{src:"S",pat:"B",loc:"Intracel·lular",gram:"Grampositiu (àcid-alcohol resistent)",o2:"Aerobi",mob:"Immòbil",form:"Bacil",med:"Löwenstein-Jensen, MGIT"},syn:["Pneumònia","Pell i parts toves","Immunodeprimit"],dx:"Cultiu ràpid i identificació molecular.",tx:"Amikacina + claritromicina + imipenem; tractament molt llarg i difícil.",inc:"Problema creixent en fibrosi quística."},
+{id:"mche",n:"Mycobacterium chelonae",g:"B",cl:"Terrabacteris|Actinobacteris|Micobacteris",f:{src:"S",pat:"B",loc:"Intracel·lular",gram:"Grampositiu (àcid-alcohol resistent)",o2:"Aerobi",mob:"Immòbil",form:"Bacil",med:"Löwenstein-Jensen, MGIT"},syn:["Pell i parts toves","Immunodeprimit"],dx:"Cultiu ràpid de la lesió cutània.",tx:"Claritromicina, sovint combinada.",inc:"Lligat a procediments estètics i quirúrgics."},
+{id:"mavi",n:"Mycobacterium avium",g:"B",cl:"Terrabacteris|Actinobacteris|Micobacteris",f:{src:"S,Z",pat:"B",loc:"Intracel·lular",gram:"Grampositiu (àcid-alcohol resistent)",o2:"Aerobi",mob:"Immòbil",form:"Bacil",med:"Löwenstein-Jensen, MGIT"},syn:["Pneumònia","Limfàtica","Immunodeprimit"],dx:"Cultiu lent (>7 dies); cal repetir aïllaments per distingir colonització.",tx:"Claritromicina + etambutol + rifampicina, 12 mesos.",inc:"Adenitis en infants i malaltia disseminada en sida avançada."},
+{id:"mkan",n:"Mycobacterium kansasii",g:"B",cl:"Terrabacteris|Actinobacteris|Micobacteris",f:{src:"S,Z",pat:"B",loc:"Intracel·lular",gram:"Grampositiu (àcid-alcohol resistent)",o2:"Aerobi",mob:"Immòbil",form:"Bacil",med:"Löwenstein-Jensen, MGIT"},syn:["Pneumònia","Immunodeprimit"],dx:"Cultiu lent, fotocromogen.",tx:"Rifampicina + etambutol + isoniazida.",inc:"Quadre pulmonar semblant a la tuberculosi."},
+{id:"mmar",n:"Mycobacterium marinum",g:"B",cl:"Terrabacteris|Actinobacteris|Micobacteris",f:{src:"S,Z",pat:"B",loc:"Intracel·lular",gram:"Grampositiu (àcid-alcohol resistent)",o2:"Aerobi",mob:"Immòbil",form:"Bacil",med:"Löwenstein-Jensen (30 °C)"},syn:["Pell i parts toves"],dx:"Cultiu a 30 °C; antecedent d'aquari o piscina.",tx:"Claritromicina + etambutol o doxiciclina.",inc:"Granuloma dels aquaris."},
+{id:"mxen",n:"Mycobacterium xenopi",g:"B",cl:"Terrabacteris|Actinobacteris|Micobacteris",f:{src:"S,Z",pat:"B",loc:"Intracel·lular",gram:"Grampositiu (àcid-alcohol resistent)",o2:"Aerobi",mob:"Immòbil",form:"Bacil",med:"Löwenstein-Jensen, MGIT"},syn:["Pneumònia","Immunodeprimit"],dx:"Cultiu lent; creix bé a 45 °C (aigua calenta sanitària).",tx:"Claritromicina + rifampicina + etambutol.",inc:"Lligat a xarxes d'aigua calenta hospitalàries."},
+{id:"mchi",n:"Mycobacterium chimaera",g:"B",cl:"Terrabacteris|Actinobacteris|Micobacteris",f:{src:"S",pat:"B",loc:"Intracel·lular",gram:"Grampositiu (àcid-alcohol resistent)",o2:"Aerobi",mob:"Immòbil",form:"Bacil",med:"Löwenstein-Jensen, MGIT"},syn:["Cardiovascular","Nosocomial"],dx:"Hemocultius de micobacteris i cultiu de teixit valvular.",tx:"Macròlid + rifabutina + etambutol + amikacina, molt perllongat.",inc:"Brots per contaminació de refredadors de circulació extracorpòria."},
+{id:"mulc",n:"Mycobacterium ulcerans",g:"B",cl:"Terrabacteris|Actinobacteris|Micobacteris",f:{src:"Z",pat:"A",loc:"Intracel·lular",gram:"Grampositiu (àcid-alcohol resistent)",o2:"Aerobi",mob:"Immòbil",form:"Bacil",med:"Löwenstein-Jensen (30 °C)"},syn:["Pell i parts toves","Toxínica"],dx:"PCR de la lesió; Ziehl-Neelsen.",tx:"Rifampicina + claritromicina 8 setmanes; cirurgia si cal.",inc:"Úlcera de Buruli: tercera micobacteriosi al món, Àfrica occidental."},
+{id:"mlep",n:"Mycobacterium leprae",g:"B",cl:"Terrabacteris|Actinobacteris|Micobacteris",f:{src:"A",pat:"C",loc:"Intracel·lular",gram:"Grampositiu (àcid-alcohol resistent)",o2:"Aerobi",mob:"Immòbil",form:"Bacil",med:"No cultivable"},syn:["Pell i parts toves","SNC"],dx:"Frotis cutani amb Ziehl-Neelsen, biòpsia i PCR; prova de la lepromina per avaluar la resposta Th1.",tx:"MDT-Combi de l'OMS (rifampicina, clofazimina i dapsona).",inc:"200.000 casos/any al món; 1-2 autòctons a l'Estat espanyol."},
+{id:"mtub",n:"Mycobacterium tuberculosis",g:"B",cl:"Terrabacteris|Actinobacteris|Micobacteris",f:{src:"A",pat:"C",loc:"Intracel·lular",gram:"Grampositiu (àcid-alcohol resistent)",o2:"Aerobi",mob:"Immòbil",form:"Bacil",med:"Löwenstein-Jensen, MGIT"},syn:["Congènita","Pneumònia","Limfàtica","SNC","Osteoarticular","Renal","Síndrome febril"],dx:"Ziehl-Neelsen i auramina, cultiu en MGIT, PCR amb detecció de resistència; IGRA i prova de la tuberculina en la infecció latent.",tx:"Isoniazida, rifampicina, pirazinamida i etambutol 2 mesos i després HR 4 mesos.",inc:"10 milions de casos nous i 1,5 milions de morts l'any; mil casos anuals a Catalunya."},
+{id:"ehis",n:"Entamoeba histolytica",g:"P",cl:"No apicomplexos|Amebes",f:{src:"A,Z",pat:"A",loc:"Extracel·lular",cyc:"Directe (fecal-oral, cists)",hab:"Cavitats obertes (intestí)"},syn:["Gastrointestinal","Hepatobiliar","Abscessos i infecció mixta"],dx:"Observació de trofozoïts i cists en femta (cal demanar-ho sempre); antigen i PCR; serologia en abscés hepàtic.",tx:"Metronidazole seguit de paromomicina per eliminar els cists.",inc:"Distribució mundial; molt lligada al sanejament."},
+{id:"nfow",n:"Naegleria fowleri",g:"P",cl:"No apicomplexos|Amebes",f:{src:"S",pat:"A",loc:"Extracel·lular",cyc:"Vida lliure (sense hoste)",hab:"SNC"},syn:["SNC"],dx:"Observació d'amebes mòbils al LCR en fresc; PCR.",tx:"Amfotericina B + miltefosina; pronòstic molt dolent.",inc:"Rara: meningoencefalitis amebiana primària per aigua dolça càlida."},
+{id:"acan",n:"Acanthamoeba",g:"P",cl:"No apicomplexos|Amebes",f:{src:"S",pat:"A",loc:"Extracel·lular",cyc:"Vida lliure (sense hoste)",hab:"Ull i SNC"},syn:["Ocular","SNC","Immunodeprimit"],dx:"Raspat corneal amb cultiu sobre agar sembrat amb E. coli; PCR.",tx:"Biguanides i clorhexidina tòpiques en la queratitis; difícil en l'encefalitis.",inc:"Queratitis en portadors de lents de contacte."},
+{id:"bcol",n:"Balantidium coli",g:"P",cl:"No apicomplexos|Ciliats",f:{src:"A,Z",pat:"B",loc:"Extracel·lular",cyc:"Directe (fecal-oral, cists)",hab:"Cavitats obertes (intestí)"},syn:["Gastrointestinal"],dx:"Trofozoïts ciliats grans en femta.",tx:"Tetraciclines o metronidazole.",inc:"Rara; lligada al contacte amb porcs."},
+{id:"tvag",n:"Trichomonas vaginalis",g:"P",cl:"No apicomplexos|Flagel·lats",f:{src:"A",pat:"A",loc:"Extracel·lular",cyc:"Directe (sexual, sense cists)",hab:"Cavitats obertes (urogenital)"},syn:["ITS i urogenital"],dx:"Observació en fresc del flux vaginal; PCR.",tx:"Metronidazole, també a la parella.",inc:"ITS no vírica més freqüent al món."},
+{id:"glam",n:"Giardia lamblia",g:"P",cl:"No apicomplexos|Flagel·lats",f:{src:"A",pat:"A",loc:"Extracel·lular",cyc:"Directe (fecal-oral, cists)",hab:"Cavitats obertes (intestí)"},syn:["Gastrointestinal"],dx:"Cists i trofozoïts en femta (tres mostres); antigen i PCR.",tx:"Metronidazole o tinidazole.",inc:"Molt freqüent en infants d'escola bressol i viatgers."},
+{id:"tbru",n:"Trypanosoma brucei",g:"P",cl:"No apicomplexos|Tripanosòmids",f:{src:"Z,A",pat:"C",loc:"Extracel·lular",cyc:"Indirecte amb vector",hab:"Hemotissular",med:"Medi NNN"},vec:["Mosca tse-tse"],syn:["Síndrome febril","SNC","Limfàtica"],dx:"Frotis de sang amb Giemsa, aspirat de gangli i examen del LCR per estadiar.",tx:"Fexinidazole oral; suramina o melarsoprol segons estadi i subespècie.",inc:"Malaltia de la son africana, en regressió."},
+{id:"tcru",n:"Trypanosoma cruzi",g:"P",cl:"No apicomplexos|Tripanosòmids",f:{src:"Z",pat:"C",loc:"Intracel·lular",cyc:"Indirecte amb vector",hab:"Hemotissular",med:"Medi NNN"},vec:["Xinxa triatomina"],syn:["SNC","Síndrome febril","Cardiovascular","Gastrointestinal","Congènita"],dx:"Frotis amb Giemsa en fase aguda; dues serologies en fase crònica; cribratge prenatal i de donants.",tx:"Benznidazole o nifurtimox; com més aviat, més eficaç.",inc:"Malaltia de Chagas: endèmica a Amèrica Llatina, importada a Catalunya."},
+{id:"linf",n:"Leishmania infantum",g:"P",cl:"No apicomplexos|Tripanosòmids",f:{src:"Z,A",pat:"C",loc:"Intracel·lular",cyc:"Indirecte amb vector",hab:"Hemotissular",med:"Medi NNN"},vec:["Flebòtom"],syn:["Síndrome febril","Pell i parts toves","Immunodeprimit"],dx:"Aspirat de moll d'os o melsa amb Giemsa, cultiu en NNN, PCR i serologia (rK39).",tx:"Amfotericina B liposomal; antimonials pentavalents com a alternativa.",inc:"Endèmica a la conca mediterrània, amb el gos com a reservori."},
+{id:"ldon",n:"Leishmania donovani",g:"P",cl:"No apicomplexos|Tripanosòmids",f:{src:"A,Z",pat:"C",loc:"Intracel·lular",cyc:"Indirecte amb vector",hab:"Hemotissular",med:"Medi NNN"},vec:["Flebòtom"],syn:["Síndrome febril","Immunodeprimit"],dx:"Aspirat esplènic o medul·lar; PCR; rK39.",tx:"Amfotericina B liposomal o miltefosina.",inc:"Kala-azar: Índia, Àfrica oriental."},
+{id:"lmaj",n:"Leishmania major",g:"P",cl:"No apicomplexos|Tripanosòmids",f:{src:"Z",pat:"C",loc:"Intracel·lular",cyc:"Indirecte amb vector",hab:"Hemotissular",med:"Medi NNN"},vec:["Flebòtom"],syn:["Pell i parts toves"],dx:"Frotis o biòpsia de la lesió amb Giemsa; PCR.",tx:"Antimonials intralesionals o tractament tòpic; sovint autolimitada.",inc:"Leishmaniosi cutània del Vell Món."},
+{id:"ltro",n:"Leishmania tropica",g:"P",cl:"No apicomplexos|Tripanosòmids",f:{src:"A",pat:"C",loc:"Intracel·lular",cyc:"Indirecte amb vector",hab:"Hemotissular",med:"Medi NNN"},vec:["Flebòtom"],syn:["Pell i parts toves"],dx:"Frotis de la vora de la úlcera; PCR.",tx:"Antimonials intralesionals.",inc:"Leishmaniosi cutània urbana (antroponòtica)."},
+{id:"lmex",n:"Leishmania mexicana",g:"P",cl:"No apicomplexos|Tripanosòmids",f:{src:"Z",pat:"C",loc:"Intracel·lular",cyc:"Indirecte amb vector",hab:"Hemotissular",med:"Medi NNN"},vec:["Flebòtom"],syn:["Pell i parts toves"],dx:"Biòpsia i PCR; identificació de l'espècie pel risc mucocutani.",tx:"Antimonials o miltefosina.",inc:"Leishmaniosi cutània i mucocutània del Nou Món."},
+{id:"cpar",n:"Cryptosporidium parvum",g:"P",cl:"Apicomplexos|Intestinals",f:{src:"A,Z",pat:"A",loc:"Intracel·lular",cyc:"Directe (oòcists)",hab:"Cavitats obertes (intestí)"},syn:["Gastrointestinal","Immunodeprimit"],dx:"Ziehl-Neelsen modificat en femta, antigen o PCR.",tx:"Nitazoxanida; en sida, el més important és restaurar la immunitat.",inc:"Brots per aigua de consum i piscines; resistent al clor."},
+{id:"cbel",n:"Cystoisospora belli",g:"P",cl:"Apicomplexos|Intestinals",f:{src:"A",pat:"A",loc:"Intracel·lular",cyc:"Directe (oòcists)",hab:"Cavitats obertes (intestí)"},syn:["Gastrointestinal","Immunodeprimit"],dx:"Oòcists grans amb Ziehl-Neelsen modificat.",tx:"Cotrimoxazole.",inc:"Diarrea crònica en pacients amb sida."},
+{id:"ccay",n:"Cyclospora cayetanensis",g:"P",cl:"Apicomplexos|Intestinals",f:{src:"A",pat:"A",loc:"Intracel·lular",cyc:"Directe (oòcists)",hab:"Cavitats obertes (intestí)"},syn:["Gastrointestinal"],dx:"Oòcists autofluorescents; Ziehl-Neelsen modificat.",tx:"Cotrimoxazole.",inc:"Brots per fruita i verdura importada."},
+{id:"tgon",n:"Toxoplasma gondii",g:"P",cl:"Apicomplexos|Hemotissulars",f:{src:"Z",pat:"A",loc:"Intracel·lular",cyc:"Indirecte (el gat és l'hoste definitiu)",hab:"Hemotissular"},syn:["Congènita","SNC","Ocular","Limfàtica","Immunodeprimit"],dx:"Serologia IgG/IgM amb test d'avidesa; PCR en líquid amniòtic i LCR; imatge en la reactivació cerebral.",tx:"Pirimetamina + sulfadiazina + àcid folínic; espiramicina en l'embaràs.",inc:"Seroprevalença alta; cribratge en l'embaràs i en trasplantament."},
+{id:"pfal",n:"Plasmodium falciparum",g:"P",cl:"Apicomplexos|Hemotissulars",f:{src:"A",pat:"A",loc:"Intracel·lular",cyc:"Indirecte amb vector",hab:"Hemotissular"},vec:["Mosquit Anopheles"],syn:["Congènita","Síndrome febril","SNC","Renal"],dx:"Gota gruixuda i frotis amb Giemsa amb parasitèmia, test ràpid d'antigen i PCR. Cal descartar-lo sempre en febre del tròpic.",tx:"Artesunat endovenós en malària greu; ACT per via oral.",inc:"Causa la pràctica totalitat de la mortalitat palúdica; Àfrica subsahariana."},
+{id:"pviv",n:"Plasmodium vivax",g:"P",cl:"Apicomplexos|Hemotissulars",f:{src:"A,Z",pat:"A",loc:"Intracel·lular",cyc:"Indirecte amb vector",hab:"Hemotissular"},vec:["Mosquit Anopheles"],syn:["Síndrome febril"],dx:"Frotis i gota gruixuda; test ràpid.",tx:"Cloroquina o ACT, més primaquina per eliminar els hipnozoïts hepàtics.",inc:"Recaigudes tardanes; Àsia i Amèrica."},
+{id:"pova",n:"Plasmodium ovale",g:"P",cl:"Apicomplexos|Hemotissulars",f:{src:"A,Z",pat:"A",loc:"Intracel·lular",cyc:"Indirecte amb vector",hab:"Hemotissular"},vec:["Mosquit Anopheles"],syn:["Síndrome febril"],dx:"Frotis amb Giemsa.",tx:"Cloroquina + primaquina (hipnozoïts).",inc:"Àfrica occidental; forma benigna amb recaigudes."},
+{id:"pmal",n:"Plasmodium malariae",g:"P",cl:"Apicomplexos|Hemotissulars",f:{src:"A",pat:"A",loc:"Intracel·lular",cyc:"Indirecte amb vector",hab:"Hemotissular"},vec:["Mosquit Anopheles"],syn:["Síndrome febril","Renal"],dx:"Frotis amb Giemsa (febre quartana).",tx:"Cloroquina.",inc:"Parasitèmies molt llargues; síndrome nefròtica."},
+{id:"pkno",n:"Plasmodium knowlesi",g:"P",cl:"Apicomplexos|Hemotissulars",f:{src:"Z",pat:"A",loc:"Intracel·lular",cyc:"Indirecte amb vector",hab:"Hemotissular"},vec:["Mosquit Anopheles"],syn:["Síndrome febril"],dx:"PCR (morfologia confusible amb P. malariae).",tx:"ACT o artesunat si és greu.",inc:"Zoonosi de macacs al sud-est asiàtic."},
+{id:"egra",n:"Echinococcus granulosus",g:"H",cl:"Platihelmints|Cestodes",f:{src:"Z",pat:"A",loc:"Extracel·lular",cyc:"Indirecte (l'humà és hoste intermediari accidental)",hab:"Tissular (quist hidatídic)"},syn:["Hepatobiliar","Pneumònia"],dx:"Ecografia i TC del quist; serologia. No puncionar sense cobertura (xoc anafilàctic).",tx:"Albendazole + PAIR o cirurgia.",inc:"Hidatidosi: zones ramaderes amb gossos; ha baixat molt a Catalunya."},
+{id:"emul",n:"Echinococcus multilocularis",g:"H",cl:"Platihelmints|Cestodes",f:{src:"Z",pat:"A",loc:"Extracel·lular",cyc:"Indirecte (l'humà és hoste intermediari accidental)",hab:"Tissular (creixement alveolar)"},syn:["Hepatobiliar"],dx:"Imatge de lesió infiltrant hepàtica; serologia específica.",tx:"Cirurgia + albendazole perllongat.",inc:"Guineu com a reservori; en expansió a Europa central."},
+{id:"tsol",n:"Taenia solium",g:"H",cl:"Platihelmints|Cestodes",f:{src:"A,Z",pat:"A",loc:"Extracel·lular",cyc:"Indirecte (el porc és hoste intermediari)",hab:"Intestí i tissular (cisticercosi)"},syn:["Gastrointestinal","SNC"],dx:"Ous i proglotis en femta; TC o RM amb serologia en la neurocisticercosi.",tx:"Praziquantel o niclosamida en la teniosi; albendazole amb corticoides en la neurocisticercosi.",inc:"Primera causa d'epilèpsia adquirida en zones endèmiques."},
+{id:"tsag",n:"Taenia saginata",g:"H",cl:"Platihelmints|Cestodes",f:{src:"A,Z",pat:"A",loc:"Extracel·lular",cyc:"Indirecte (la vaca és hoste intermediari)",hab:"Intestí"},syn:["Gastrointestinal"],dx:"Proglotis mòbils i ous en femta; escòlex sense ganxos.",tx:"Praziquantel en dosi única.",inc:"Lligada al consum de vedella crua o poc feta."},
+{id:"dlat",n:"Dibothriocephalus latus",g:"H",cl:"Platihelmints|Cestodes",f:{src:"Z",pat:"A",loc:"Extracel·lular",cyc:"Indirecte (copèpode i peix)",hab:"Intestí"},syn:["Gastrointestinal"],dx:"Ous operculats en femta.",tx:"Praziquantel; vitamina B12 si hi ha dèficit.",inc:"Peix d'aigua dolça cru; el paràsit més llarg de l'humà (>10 m)."},
+{id:"hnan",n:"Hymenolepis nana",g:"H",cl:"Platihelmints|Cestodes",f:{src:"A,Z",pat:"A",loc:"Extracel·lular",cyc:"Directe amb autoinfecció",hab:"Intestí"},syn:["Gastrointestinal"],dx:"Ous en femta; no cal maduració al medi.",tx:"Praziquantel, repetint la dosi per l'autoinfecció.",inc:"El cestode més freqüent del món, sobretot en infants."},
+{id:"fhep",n:"Fasciola hepatica",g:"H",cl:"Platihelmints|Trematodes",f:{src:"A,Z",pat:"A",loc:"Extracel·lular",cyc:"Indirecte (cargol i plantes aquàtiques)",hab:"Fetge i vies biliars"},syn:["Hepatobiliar"],dx:"Serologia i imatge en la fase aguda; ous en femta o bilis en la fase crònica.",tx:"Triclabendazole.",inc:"Lligada al consum de créixens; ramaderia remugant."},
+{id:"cosi",n:"Clonorchis sinensis",g:"H",cl:"Platihelmints|Trematodes",f:{src:"A,Z",pat:"A",loc:"Extracel·lular",cyc:"Indirecte (cargol i peix)",hab:"Fetge i vies biliars"},syn:["Hepatobiliar","Oncogènica"],dx:"Ous en femta o bilis.",tx:"Praziquantel.",inc:"Est d'Àsia; factor de risc de colangiocarcinoma."},
+{id:"oviv",n:"Opisthorchis viverrini",g:"H",cl:"Platihelmints|Trematodes",f:{src:"A,Z",pat:"A",loc:"Extracel·lular",cyc:"Indirecte (cargol i peix)",hab:"Fetge i vies biliars"},syn:["Hepatobiliar","Oncogènica"],dx:"Ous en femta.",tx:"Praziquantel.",inc:"Sud-est asiàtic; colangiocarcinoma."},
+{id:"ofel",n:"Opisthorchis felineus",g:"H",cl:"Platihelmints|Trematodes",f:{src:"A,Z",pat:"A",loc:"Extracel·lular",cyc:"Indirecte (cargol i peix)",hab:"Fetge i vies biliars"},syn:["Hepatobiliar"],dx:"Ous en femta.",tx:"Praziquantel.",inc:"Europa de l'Est i Sibèria."},
+{id:"sman",n:"Schistosoma mansoni",g:"H",cl:"Platihelmints|Trematodes",f:{src:"A",pat:"C",loc:"Extracel·lular",cyc:"Indirecte (cargol, penetració cutània)",hab:"Vasos mesentèrics"},syn:["Hepatobiliar","Gastrointestinal","Pell i parts toves"],dx:"Ous amb esperó lateral en femta; serologia i PCR.",tx:"Praziquantel.",inc:"Àfrica i Amèrica del Sud; fibrosi hepàtica periportal."},
+{id:"shae",n:"Schistosoma haematobium",g:"H",cl:"Platihelmints|Trematodes",f:{src:"A",pat:"C",loc:"Extracel·lular",cyc:"Indirecte (cargol, penetració cutània)",hab:"Plexe venós vesical"},syn:["Urinària","Oncogènica","ITS i urogenital"],dx:"Ous amb esperó terminal en orina (migdia); ecografia vesical.",tx:"Praziquantel.",inc:"Àfrica; carcinoma escatós de bufeta."},
+{id:"sjap",n:"Schistosoma japonicum",g:"H",cl:"Platihelmints|Trematodes",f:{src:"A,Z",pat:"C",loc:"Extracel·lular",cyc:"Indirecte (cargol, penetració cutània)",hab:"Vasos mesentèrics"},syn:["Hepatobiliar","Gastrointestinal","SNC"],dx:"Ous en femta; serologia.",tx:"Praziquantel.",inc:"Àsia oriental; la forma més productiva d'ous."},
+{id:"ever",n:"Enterobius vermicularis",g:"H",cl:"Nematodes|Transmesos pel sòl",f:{src:"A",pat:"A",loc:"Extracel·lular",cyc:"Directe amb autoinfecció",hab:"Intestí"},syn:["Gastrointestinal"],dx:"Cinta de Graham perianal al matí.",tx:"Mebendazole o albendazole, repetint als 15 dies i tractant la família.",inc:"Molt freqüent en infants; prurit anal nocturn."},
+{id:"ttri",n:"Trichuris trichiura",g:"H",cl:"Nematodes|Transmesos pel sòl",f:{src:"A",pat:"A",loc:"Extracel·lular",cyc:"Directe (geohelmint, ous al sòl)",hab:"Intestí"},syn:["Gastrointestinal"],dx:"Ous en forma de barril en femta.",tx:"Mebendazole o albendazole.",inc:"Geohelmintiasi de distribució mundial; prolapse rectal en infants."},
+{id:"alum",n:"Ascaris lumbricoides",g:"H",cl:"Nematodes|Transmesos pel sòl",f:{src:"A,Z",pat:"A",loc:"Extracel·lular",cyc:"Directe (geohelmint, ous al sòl)",hab:"Intestí (amb pas pulmonar)"},syn:["Gastrointestinal","Pneumònia"],dx:"Ous en femta; eosinofília i infiltrats (síndrome de Löffler) en la migració.",tx:"Mebendazole o albendazole.",inc:"El nematode intestinal més prevalent del món."},
+{id:"aduo",n:"Ancylostoma duodenale",g:"H",cl:"Nematodes|Transmesos pel sòl",f:{src:"A",pat:"A",loc:"Extracel·lular",cyc:"Directe (geohelmint, penetració cutània)",hab:"Intestí (amb pas pulmonar)"},syn:["Gastrointestinal","Pell i parts toves","Pneumònia"],dx:"Ous en femta; anèmia ferropènica.",tx:"Albendazole o mebendazole i ferro.",inc:"Causa important d'anèmia en zones tropicals."},
+{id:"name",n:"Necator americanus",g:"H",cl:"Nematodes|Transmesos pel sòl",f:{src:"A",pat:"A",loc:"Extracel·lular",cyc:"Directe (geohelmint, penetració cutània)",hab:"Intestí (amb pas pulmonar)"},syn:["Gastrointestinal","Pell i parts toves","Pneumònia"],dx:"Ous en femta, indistingibles d'Ancylostoma.",tx:"Albendazole o mebendazole.",inc:"El cuc de ganxo més estès; anèmia crònica."},
+{id:"sste",n:"Strongyloides stercoralis",g:"H",cl:"Nematodes|Transmesos pel sòl",f:{src:"A,Z",pat:"A",loc:"Extracel·lular",cyc:"Directe amb autoinfecció",hab:"Intestí (amb pas pulmonar)"},syn:["Gastrointestinal","Pell i parts toves","Pneumònia","Immunodeprimit","Sèpsia"],dx:"Larves en femta (mètode de Baermann), serologia; cribratge abans de corticoides.",tx:"Ivermectina.",inc:"Hiperinfestació mortal amb corticoides o HTLV-1; focus autòcton al Baix Llobregat."},
+{id:"tcan",n:"Toxocara canis",g:"H",cl:"Nematodes|Transmesos pel sòl",f:{src:"Z",pat:"A",loc:"Extracel·lular",cyc:"Indirecte (l'humà és hoste paraténic)",hab:"Tissular (larva migrans)"},syn:["Ocular","Hepatobiliar","SNC"],dx:"Serologia i eosinofília; imatge de les lesions.",tx:"Albendazole, amb corticoides si hi ha afectació ocular.",inc:"Infants amb geofàgia i contacte amb cadells."},
+{id:"wban",n:"Wuchereria bancrofti",g:"H",cl:"Nematodes|Limfotissulars",f:{src:"A",pat:"A",loc:"Extracel·lular",cyc:"Indirecte amb vector",hab:"Vasos limfàtics"},vec:["Mosquit Culex","Mosquit Anopheles","Mosquit Aedes"],syn:["Limfàtica"],dx:"Microfilàries en sang nocturna (Giemsa); antigen circulant i ecografia.",tx:"Dietilcarbamazina ± albendazole; ivermectina en programes massius.",inc:"Filariosi limfàtica (elefantiasi); programa d'eliminació de l'OMS."},
+{id:"bmal",n:"Brugia malayi",g:"H",cl:"Nematodes|Limfotissulars",f:{src:"A",pat:"A",loc:"Extracel·lular",cyc:"Indirecte amb vector",hab:"Vasos limfàtics"},vec:["Mosquit Anopheles","Mosquit Aedes"],syn:["Limfàtica"],dx:"Microfilàries en sang nocturna.",tx:"Dietilcarbamazina + albendazole.",inc:"Sud-est asiàtic."},
+{id:"ovol",n:"Onchocerca volvulus",g:"H",cl:"Nematodes|Limfotissulars",f:{src:"A",pat:"A",loc:"Extracel·lular",cyc:"Indirecte amb vector",hab:"Teixit subcutani i ull"},vec:["Simúlid (mosca negra)"],syn:["Pell i parts toves","Ocular"],dx:"Skin snip amb sortida de microfilàries; examen amb làmpada de fenedura.",tx:"Ivermectina repetida; doxiciclina contra Wolbachia.",inc:"Ceguesa dels rius: Àfrica occidental i central."},
+{id:"loal",n:"Loa loa",g:"H",cl:"Nematodes|Limfotissulars",f:{src:"A",pat:"A",loc:"Extracel·lular",cyc:"Indirecte amb vector",hab:"Teixit subcutani i ull"},vec:["Tàvec Chrysops"],syn:["Pell i parts toves","Ocular"],dx:"Microfilàries en sang diürna; cuc visible sota la conjuntiva.",tx:"Dietilcarbamazina; compte amb l'encefalopatia si la càrrega és alta.",inc:"Àfrica central; edemes de Calabar."},
+{id:"dmed",n:"Dracunculus medinensis",g:"H",cl:"Nematodes|Limfotissulars",f:{src:"A",pat:"A",loc:"Extracel·lular",cyc:"Indirecte (copèpode a l'aigua de beure)",hab:"Teixit subcutani"},syn:["Pell i parts toves"],dx:"Clínica: cuc emergint per una úlcera cutània.",tx:"Extracció lenta enrotllant el cuc; no hi ha fàrmac curatiu.",inc:"Cuc de Guinea: a punt d'eradicar-se."},
+{id:"tspi",n:"Trichinella spiralis",g:"H",cl:"Nematodes|Limfotissulars",f:{src:"Z",pat:"A",loc:"Intracel·lular",cyc:"Indirecte (carn crua; el mateix hoste fa de definitiu i intermediari)",hab:"Múscul estriat"},syn:["Gastrointestinal","Síndrome febril","Cardiovascular"],dx:"Eosinofília, CK elevada, serologia i biòpsia muscular.",tx:"Albendazole + corticoides.",inc:"Brots per senglar o porc de matança sense control veterinari."},
+{id:"ssca",n:"Sarcoptes scabiei",g:"X",cl:"Artròpodes|Àcars",f:{src:"A",pat:"A",loc:"Extracel·lular",cyc:"Directe (contacte estret perllongat)",hab:"Estrat corni de la pell"},syn:["Pell i parts toves"],dx:"Visualització del solc acarí i dermatoscòpia; raspat cutani.",tx:"Permetrina al 5% tòpica o ivermectina oral; tractar els convivents i la roba.",inc:"Repunt important de la sarna els darrers anys."}
+]);
+window.SP=(window.SP||[]).concat([
+{id:"ebie",n:"Enterocytozoon bieneusi",g:"F",cl:"Rozel·lomicots|Microsporidis",f:{src:"Z,A",pat:"B",loc:"Intracel·lular",morf:"Unicel·lular intracel·lular",acq:"Ingesta d'espores"},syn:["Gastrointestinal","Immunodeprimit"],dx:"Espores en femta amb tincions tricròmiques; PCR i microscòpia electrònica.",tx:"Fumagil·lina; restaurar la immunitat.",inc:"Diarrea crònica en pacients amb sida i trasplantats."},
+{id:"ence",n:"Encephalitozoon",g:"F",cl:"Rozel·lomicots|Microsporidis",f:{src:"Z,A",pat:"B",loc:"Intracel·lular",morf:"Unicel·lular intracel·lular",acq:"Ingesta d'espores"},syn:["Gastrointestinal","Ocular","Immunodeprimit"],dx:"Espores en femta o orina; PCR.",tx:"Albendazole.",inc:"Formes disseminades en immunodepressió greu."},
+{id:"pjir",n:"Pneumocystis jirovecii",g:"F",cl:"Ascomicots|Pneumocistidals",f:{src:"A",pat:"B",loc:"Extracel·lular",morf:"Unicel·lular (trofozoït i cist)",acq:"Inhalació (interhumana)",med:"No cultivable"},syn:["Pneumònia","Immunodeprimit"],dx:"PCR i tinció de plata o immunofluorescència en rentat broncoalveolar; β-D-glucà.",tx:"Cotrimoxazole a dosis altes amb corticoides si hi ha hipoxèmia; profilaxi si CD4 <200.",inc:"Malaltia definitòria de sida; també en trasplantats i corticoteràpia."},
+{id:"cneo",n:"Cryptococcus neoformans",g:"F",cl:"Basidiomicots|Tremel·lals",f:{src:"Z,S",pat:"B",loc:"Intracel·lular",morf:"Llevat capsulat",acq:"Inhalació",med:"Agar Sabouraud"},syn:["SNC","Pneumònia","Immunodeprimit"],dx:"Tinta xinesa al LCR, antigen capsular (CrAg) en sang i LCR, cultiu.",tx:"Amfotericina B liposomal + flucitosina i després fluconazole.",inc:"Meningitis criptocòccica: gran causa de mortalitat en sida a Àfrica."},
+{id:"cgat",n:"Cryptococcus gattii",g:"F",cl:"Basidiomicots|Tremel·lals",f:{src:"S",pat:"B",loc:"Intracel·lular",morf:"Llevat capsulat",acq:"Inhalació",med:"Agar Sabouraud"},syn:["SNC","Pneumònia"],dx:"Antigen capsular i cultiu; medi CGB per distingir-lo.",tx:"Amfotericina B + flucitosina; sovint cal cirurgia dels criptococomes.",inc:"Zones subtropicals, associat als eucaliptus; afecta immunocompetents."},
+{id:"calb",n:"Candida albicans",g:"F",cl:"Ascomicots|Sacaromicetals",f:{src:"A",pat:"B",loc:"Extracel·lular",morf:"Llevat amb pseudohifes",acq:"Endògena (microbiota)",mic:"Orofaringe, còlon, vagina",med:"Agar Sabouraud, medi cromogen"},syn:["ITS i urogenital","Gastrointestinal","Sèpsia","Immunodeprimit","Nosocomial","Pell i parts toves"],dx:"Observació en fresc i cultiu; hemocultiu i β-D-glucà en candidèmia.",tx:"Fluconazole; equinocandines en candidèmia.",inc:"Llevat més freqüent; candidèmia lligada a catèter i cirurgia abdominal."},
+{id:"cgla",n:"Candida glabrata",g:"F",cl:"Ascomicots|Sacaromicetals",f:{src:"A",pat:"B",loc:"Extracel·lular",morf:"Llevat",acq:"Endògena (microbiota)",mic:"Còlon, vagina",med:"Agar Sabouraud, medi cromogen"},syn:["Sèpsia","Nosocomial","Immunodeprimit","Urinària"],dx:"Cultiu i identificació per MALDI-TOF; estudi de sensibilitat.",tx:"Equinocandines (sensibilitat reduïda als azoles).",inc:"Creix en pacients amb exposició prèvia a fluconazole."},
+{id:"cpara",n:"Candida parapsilosis",g:"F",cl:"Ascomicots|Sacaromicetals",f:{src:"A",pat:"B",loc:"Extracel·lular",morf:"Llevat",acq:"Endògena (microbiota)",mic:"Pell",med:"Agar Sabouraud, medi cromogen"},syn:["Sèpsia","Nosocomial"],dx:"Hemocultiu; biofilm sobre catèters i nutrició parenteral.",tx:"Fluconazole o amfotericina B; retirar el catèter.",inc:"Candidèmia neonatal i de catèter."},
+{id:"ctro",n:"Candida tropicalis",g:"F",cl:"Ascomicots|Sacaromicetals",f:{src:"A",pat:"B",loc:"Extracel·lular",morf:"Llevat",acq:"Endògena (microbiota)",mic:"Còlon",med:"Agar Sabouraud, medi cromogen"},syn:["Sèpsia","Nosocomial","Immunodeprimit"],dx:"Hemocultiu i cultiu de pell en candidosi disseminada.",tx:"Equinocandines o fluconazole segons sensibilitat.",inc:"Freqüent en neutropènics i hematologia."},
+{id:"ckru",n:"Candida krusei",g:"F",cl:"Ascomicots|Sacaromicetals",f:{src:"A",pat:"B",loc:"Extracel·lular",morf:"Llevat",acq:"Endògena (microbiota)",med:"Agar Sabouraud, medi cromogen"},syn:["Sèpsia","Nosocomial","Immunodeprimit"],dx:"Cultiu i identificació d'espècie (clau pel tractament).",tx:"Equinocandines o voriconazole; resistent intrínsec al fluconazole.",inc:"Selecció per profilaxi amb fluconazole."},
+{id:"caur",n:"Candida auris",g:"F",cl:"Ascomicots|Sacaromicetals",f:{src:"A",pat:"B",loc:"Extracel·lular",morf:"Llevat",acq:"Contacte (nosocomial)",med:"Agar Sabouraud, medi cromogen"},syn:["Sèpsia","Nosocomial"],dx:"Identificació per MALDI-TOF; cribratge de colonització axil·lar i inguinal.",tx:"Equinocandines; sovint multiresistent.",inc:"Emergent mundial; brots hospitalaris difícils de controlar."},
+{id:"rhiz",n:"Rhizopus",g:"F",cl:"Mucoromicots|Mucorals",f:{src:"S",pat:"B",loc:"Extracel·lular",morf:"Filamentós no septat",acq:"Inhalació d'espores",med:"Agar Sabouraud"},syn:["Respiratòria alta","Pneumònia","SNC","Immunodeprimit"],dx:"Biòpsia amb hifes amples no septades i angioinvasió; cultiu; TC.",tx:"Amfotericina B liposomal + cirurgia agressiva; corregir la cetoacidosi.",inc:"Mucormicosi rinoorbitocerebral en diabètics descompensats i hematològics."},
+{id:"mucor",n:"Mucor",g:"F",cl:"Mucoromicots|Mucorals",f:{src:"S",pat:"B",loc:"Extracel·lular",morf:"Filamentós no septat",acq:"Inhalació d'espores",med:"Agar Sabouraud"},syn:["SNC","Respiratòria alta","Pneumònia","Immunodeprimit"],dx:"Histologia amb hifes no septades; cultiu.",tx:"Amfotericina B liposomal, isavuconazole i cirurgia.",inc:"Mucormicosi; mortalitat molt alta."},
+{id:"afum",n:"Aspergillus fumigatus",g:"F",cl:"Ascomicots|Eurotials",f:{src:"S",pat:"C",loc:"Extracel·lular",morf:"Filamentós septat",acq:"Inhalació d'espores",med:"Agar Sabouraud"},syn:["Pneumònia","Immunodeprimit","Respiratòria alta"],dx:"Galactomannà en sèrum i rentat broncoalveolar, TC (signe del halo), cultiu i PCR; IgE en l'ABPA.",tx:"Voriconazole o isavuconazole; corticoides en l'aspergil·losi broncopulmonar al·lèrgica.",inc:"A. fumigatus causa el 90% de les aspergil·losis; resistència als azoles en augment."},
+{id:"fusa",n:"Fusarium",g:"F",cl:"Ascomicots|Hipocreals",f:{src:"S",pat:"B",loc:"Extracel·lular",morf:"Filamentós septat",acq:"Inoculació o contacte",med:"Agar Sabouraud"},syn:["Ocular","Pell i parts toves","Sèpsia","Immunodeprimit"],dx:"Cultiu de còrnia, pell o hemocultiu (a diferència d'Aspergillus, sovint positiu).",tx:"Voriconazole o amfotericina B; sovint resistent.",inc:"Queratitis en lents de contacte; fusariosi disseminada en neutropènics."},
+{id:"mfur",n:"Malassezia furfur",g:"F",cl:"Basidiomicots|Malasseziomicets",f:{src:"A",pat:"B",loc:"Extracel·lular",morf:"Llevat lipòfil",acq:"Endògena (micobiota)",mic:"Pell",med:"Sabouraud amb oli d'oliva"},syn:["Pell i parts toves","Sèpsia"],dx:"KOH amb imatge d'«espaguetis i mandonguilles»; llum de Wood.",tx:"Ketoconazole o sulfur de seleni tòpic; itraconazole oral si és extensa.",inc:"Pitiriasi versicolor i dermatitis seborreica; fungèmia amb lípids parenterals."},
+{id:"trub",n:"Trichophyton rubrum",g:"F",cl:"Ascomicots|Onygenals (dermatòfits)",f:{src:"A",pat:"B",loc:"Extracel·lular",morf:"Filamentós septat (dermatòfit)",acq:"Contacte",med:"Agar Sabouraud amb cicloheximida"},syn:["Pell i parts toves"],dx:"KOH d'escates i ungles; cultiu lent en Sabouraud.",tx:"Terbinafina oral en onicomicosi; azoles tòpics en tinea limitada.",inc:"Dermatòfit antropofílic més freqüent: tinea pedis i unguium."},
+{id:"tint",n:"Trichophyton interdigitale",g:"F",cl:"Ascomicots|Onygenals (dermatòfits)",f:{src:"A",pat:"B",loc:"Extracel·lular",morf:"Filamentós septat (dermatòfit)",acq:"Contacte",med:"Agar Sabouraud amb cicloheximida"},syn:["Pell i parts toves"],dx:"KOH i cultiu.",tx:"Terbinafina tòpica o oral.",inc:"Peu d'atleta, sovint en vestidors i piscines."},
+{id:"tmen",n:"Trichophyton mentagrophytes",g:"F",cl:"Ascomicots|Onygenals (dermatòfits)",f:{src:"Z",pat:"B",loc:"Extracel·lular",morf:"Filamentós septat (dermatòfit)",acq:"Contacte",med:"Agar Sabouraud amb cicloheximida"},syn:["Pell i parts toves"],dx:"KOH i cultiu; lesions molt inflamatòries (zoofílic).",tx:"Terbinafina o itraconazole oral.",inc:"Contacte amb conills i rosegadors."},
+{id:"mcan",n:"Microsporum canis",g:"F",cl:"Ascomicots|Onygenals (dermatòfits)",f:{src:"Z",pat:"B",loc:"Extracel·lular",morf:"Filamentós septat (dermatòfit)",acq:"Contacte",med:"Agar Sabouraud amb cicloheximida"},syn:["Pell i parts toves"],dx:"Fluorescència verda amb llum de Wood; KOH i cultiu.",tx:"Griseofulvina o itraconazole oral en tinea capitis.",inc:"Tinya del cuir cabellut en infants, per gats i gossos."},
+{id:"mgyp",n:"Microsporum gypseum",g:"F",cl:"Ascomicots|Onygenals (dermatòfits)",f:{src:"S",pat:"B",loc:"Extracel·lular",morf:"Filamentós septat (dermatòfit)",acq:"Contacte amb el sòl",med:"Agar Sabouraud amb cicloheximida"},syn:["Pell i parts toves"],dx:"KOH i cultiu.",tx:"Terbinafina o itraconazole.",inc:"Dermatòfit geofílic, poc freqüent."},
+{id:"eflo",n:"Epidermophyton floccosum",g:"F",cl:"Ascomicots|Onygenals (dermatòfits)",f:{src:"A",pat:"B",loc:"Extracel·lular",morf:"Filamentós septat (dermatòfit)",acq:"Contacte",med:"Agar Sabouraud amb cicloheximida"},syn:["Pell i parts toves"],dx:"KOH i cultiu; no afecta el cabell.",tx:"Azoles tòpics o terbinafina.",inc:"Tinea cruris i pedis."},
+{id:"ssch",n:"Sporothrix schenckii",g:"F",cl:"Ascomicots|Ofiostomatals",f:{src:"S",pat:"B",loc:"Intracel·lular",morf:"Dimorf",acq:"Inoculació traumàtica",med:"Agar Sabouraud"},syn:["Pell i parts toves","Limfàtica"],dx:"Cultiu de la lesió (dimorfisme a 25 i 37 °C); histologia amb cossos asteroides.",tx:"Itraconazole; iodur potàssic com a alternativa.",inc:"Malaltia dels jardiners (esporotricosi limfocutània)."},
+{id:"hcap",n:"Histoplasma capsulatum",g:"F",cl:"Ascomicots|Onygenals",f:{src:"S",pat:"C",loc:"Intracel·lular",morf:"Dimorf",acq:"Inhalació d'espores",med:"Agar Sabouraud"},syn:["Pneumònia","Immunodeprimit","Síndrome febril"],dx:"Antigen en orina i sèrum, cultiu i histologia (llevats dins els macròfags).",tx:"Itraconazole; amfotericina B liposomal en formes greus.",inc:"Sòls rics en femta d'ocells i ratpenats (EUA, Amèrica Llatina, Àfrica)."},
+{id:"bder",n:"Blastomyces dermatitidis",g:"F",cl:"Ascomicots|Onygenals",f:{src:"S",pat:"C",loc:"Intracel·lular",morf:"Dimorf",acq:"Inhalació d'espores",med:"Agar Sabouraud"},syn:["Pneumònia","Pell i parts toves","Osteoarticular"],dx:"Llevats de gemmació de base ampla a la histologia; cultiu i antigen.",tx:"Itraconazole; amfotericina B en formes greus.",inc:"Nord d'Amèrica, al voltant dels Grans Llacs."},
+{id:"cimm",n:"Coccidioides immitis",g:"F",cl:"Ascomicots|Onygenals",f:{src:"S",pat:"C",loc:"Intracel·lular",morf:"Dimorf",acq:"Inhalació d'artroconidis",med:"Agar Sabouraud (risc de laboratori)"},syn:["Pneumònia","SNC"],dx:"Esfèrules a la histologia, serologia i cultiu (molt infecciós per al personal).",tx:"Fluconazole; amfotericina B i fluconazole de per vida en meningitis.",inc:"Febre de la Vall de San Joaquín; deserts del sud-oest dels EUA."},
+{id:"cpos",n:"Coccidioides posadasii",g:"F",cl:"Ascomicots|Onygenals",f:{src:"S",pat:"C",loc:"Intracel·lular",morf:"Dimorf",acq:"Inhalació d'artroconidis",med:"Agar Sabouraud (risc de laboratori)"},syn:["SNC","Pneumònia"],dx:"Serologia i cultiu.",tx:"Fluconazole o itraconazole.",inc:"Mèxic, Amèrica Central i del Sud."},
+{id:"pbra",n:"Paracoccidioides brasiliensis",g:"F",cl:"Ascomicots|Onygenals",f:{src:"S",pat:"C",loc:"Intracel·lular",morf:"Dimorf",acq:"Inhalació d'espores",med:"Agar Sabouraud"},syn:["Pneumònia","Pell i parts toves","Respiratòria alta"],dx:"Imatge de «timó de vaixell» a la histologia; serologia.",tx:"Itraconazole durant mesos; cotrimoxazole com a alternativa.",inc:"Amèrica del Sud, sobretot en homes treballadors rurals."},
+{id:"tmar",n:"Talaromyces marneffei",g:"F",cl:"Ascomicots|Eurotials",f:{src:"S,Z",pat:"C",loc:"Intracel·lular",morf:"Dimorf",acq:"Inhalació d'espores",med:"Agar Sabouraud"},syn:["Immunodeprimit","Pell i parts toves","Síndrome febril"],dx:"Cultiu amb pigment vermell difusible; llevats amb septe central als macròfags.",tx:"Amfotericina B seguida d'itraconazole.",inc:"Sud-est asiàtic; marcador de sida avançada."},
+{id:"hpv",n:"Papil·lomavirus humà",g:"V",cl:"Virus DNA|Classe I · dsDNA|Papil·lomavirus",f:{src:"A",pat:"C",loc:"Intracel·lular",bal:"Classe I (dsDNA)",env:"Nu",cap:"Icosaèdric"},syn:["ITS i urogenital","Pell i parts toves","Oncogènica"],dx:"Citologia cervical i detecció del DNA d'alt risc per PCR.",tx:"Tractament de les lesions (crioteràpia, imiquimod, conització). Vacuna nonavalent.",inc:"Infecció de transmissió sexual més freqüent; causa el càncer de coll uterí."},
+{id:"jcv",n:"Poliomavirus JC",g:"V",cl:"Virus DNA|Classe I · dsDNA|Poliomavirus",f:{src:"A",pat:"B",loc:"Intracel·lular",bal:"Classe I (dsDNA)",env:"Nu",cap:"Icosaèdric"},syn:["SNC","Immunodeprimit"],dx:"PCR del DNA víric al LCR; RM cerebral.",tx:"Restaurar la immunitat; no hi ha antivíric específic.",inc:"Leucoencefalopatia multifocal progressiva en sida i amb natalizumab."},
+{id:"bkv",n:"Poliomavirus BK",g:"V",cl:"Virus DNA|Classe I · dsDNA|Poliomavirus",f:{src:"A",pat:"B",loc:"Intracel·lular",bal:"Classe I (dsDNA)",env:"Nu",cap:"Icosaèdric"},syn:["Urinària","Renal","Immunodeprimit"],dx:"Càrrega vírica en plasma i orina; cèl·lules decoy; biòpsia renal.",tx:"Reduir la immunosupressió.",inc:"Nefropatia en trasplantats renals i cistitis hemorràgica en TPH."},
+{id:"mcv",n:"Poliomavirus de cèl·lules de Merkel",g:"V",cl:"Virus DNA|Classe I · dsDNA|Poliomavirus",f:{src:"A",pat:"B",loc:"Intracel·lular",bal:"Classe I (dsDNA)",env:"Nu",cap:"Icosaèdric"},syn:["Oncogènica","Pell i parts toves"],dx:"Histologia del tumor amb immunohistoquímica del antigen T.",tx:"Cirurgia i immunoteràpia del carcinoma de Merkel.",inc:"Tumor agressiu relacionat amb l'exposició solar i l'edat."},
+{id:"b19",n:"Parvovirus B19",g:"V",cl:"Virus DNA|Classe II · ssDNA|Parvovirus",f:{src:"A",pat:"A",loc:"Intracel·lular",bal:"Classe II (ssDNA)",env:"Nu",cap:"Icosaèdric"},syn:["Pell i parts toves","Osteoarticular","Congènita"],dx:"IgM i IgG; PCR en immunodeprimits i líquid amniòtic.",tx:"Simptomàtic; immunoglobulines en aplàsia crònica; transfusió intrauterina en hidrop.",inc:"Cinquena malaltia en infants; crisi aplàstica en anèmies hemolítiques."},
+{id:"adv",n:"Adenovirus",g:"V",cl:"Virus DNA|Classe I · dsDNA|Adenovirus",f:{src:"A",pat:"A",loc:"Intracel·lular",bal:"Classe I (dsDNA)",env:"Nu",cap:"Icosaèdric"},syn:["SNC","Respiratòria alta","Gastrointestinal","Ocular","Immunodeprimit"],dx:"PCR respiratòria o en femta; cultiu en shell vial.",tx:"Simptomàtic; cidofovir en immunodeprimits greus.",inc:"Conjuntivitis epidèmica, faringoconjuntivitis i gastroenteritis infantil."},
+{id:"vvar",n:"Virus de la verola",g:"V",cl:"Virus DNA|Classe I · dsDNA|Poxvirus",f:{src:"A",pat:"A",loc:"Intracel·lular",bal:"Classe I (dsDNA)",env:"Embolcallat",cap:"Complexa"},syn:["Pell i parts toves","Sèpsia"],dx:"Històricament clínica; PCR en laboratoris de referència.",tx:"Tecovirimat; vacuna amb virus vaccínia.",inc:"Erradicada el 1980, l'única malaltia humana erradicada."},
+{id:"mpox",n:"Virus de la verola del mico",g:"V",cl:"Virus DNA|Classe I · dsDNA|Poxvirus",f:{src:"Z,A",pat:"A",loc:"Intracel·lular",bal:"Classe I (dsDNA)",env:"Embolcallat",cap:"Complexa"},syn:["Pell i parts toves","ITS i urogenital","Limfàtica"],dx:"PCR de la lesió cutània.",tx:"Simptomàtic; tecovirimat i vacuna MVA en casos i contactes de risc.",inc:"Brot global del 2022, sobretot per contacte sexual estret."},
+{id:"mcon",n:"Virus del mol·lusc contagiós",g:"V",cl:"Virus DNA|Classe I · dsDNA|Poxvirus",f:{src:"A",pat:"A",loc:"Intracel·lular",bal:"Classe I (dsDNA)",env:"Embolcallat",cap:"Complexa"},syn:["Pell i parts toves"],dx:"Clínica: pàpules umbilicades de color perla.",tx:"Curetatge o crioteràpia; sovint es resol sol.",inc:"Molt freqüent en infants i en sida."},
+{id:"hbv",n:"Virus de l'hepatitis B",g:"V",cl:"Virus DNA|Classe VII · dsDNA-RT|Hepadnavirus",f:{src:"A",pat:"C",loc:"Intracel·lular",bal:"Classe VII (dsDNA-RT)",env:"Embolcallat",cap:"Icosaèdric"},syn:["Hepatobiliar","Oncogènica","Congènita"],dx:"Marcadors serològics (HBsAg, anti-HBc, HBeAg) i càrrega vírica.",tx:"Tenofovir o entecavir en l'hepatitis crònica. Vacuna recombinant i profilaxi del nounat.",inc:"350 milions de portadors; 1,5 milions de morts l'any."},
+{id:"hsv1",n:"Herpesvirus humà 1 (herpes simple 1)",g:"V",cl:"Virus DNA|Classe I · dsDNA|Herpesvirus α",f:{src:"A",pat:"C",loc:"Intracel·lular",bal:"Classe I (dsDNA)",env:"Embolcallat",cap:"Icosaèdric"},syn:["Pell i parts toves","SNC","Ocular","Congènita"],dx:"PCR de la lesió i del LCR; serologia en la primoinfecció.",tx:"Aciclovir o valaciclovir; endovenós en l'encefalitis.",inc:"Primera causa d'encefalitis vírica esporàdica."},
+{id:"hsv2",n:"Herpesvirus humà 2 (herpes simple 2)",g:"V",cl:"Virus DNA|Classe I · dsDNA|Herpesvirus α",f:{src:"A",pat:"C",loc:"Intracel·lular",bal:"Classe I (dsDNA)",env:"Embolcallat",cap:"Icosaèdric"},syn:["ITS i urogenital","SNC","Congènita"],dx:"PCR de la lesió genital o del LCR.",tx:"Aciclovir o valaciclovir; cesària si hi ha lesions actives en el part.",inc:"Herpes genital recurrent; risc d'herpes neonatal greu."},
+{id:"vzv",n:"Herpesvirus humà 3 (varicel·la-zòster)",g:"V",cl:"Virus DNA|Classe I · dsDNA|Herpesvirus α",f:{src:"A",pat:"C",loc:"Intracel·lular",bal:"Classe I (dsDNA)",env:"Embolcallat",cap:"Icosaèdric"},syn:["Pell i parts toves","SNC","Pneumònia","Congènita"],dx:"Clínica; PCR de la vesícula o del LCR.",tx:"Aciclovir o valaciclovir. Vacuna atenuada en infants i inactivada a partir dels 65 anys.",inc:"Varicel·la universal abans de la vacuna; zòster amb l'edat."},
+{id:"cmv",n:"Herpesvirus humà 5 (citomegalovirus)",g:"V",cl:"Virus DNA|Classe I · dsDNA|Herpesvirus β",f:{src:"A",pat:"C",loc:"Intracel·lular",bal:"Classe I (dsDNA)",env:"Embolcallat",cap:"Icosaèdric"},syn:["SNC","Congènita","Immunodeprimit","Ocular","Hepatobiliar"],dx:"Antigen pp65 i càrrega vírica per PCR; serologia en donants i receptors.",tx:"Ganciclovir o valganciclovir; foscarnet com a alternativa.",inc:"La infecció congènita més freqüent; causa sordesa neurosensorial."},
+{id:"hhv6",n:"Herpesvirus humà 6",g:"V",cl:"Virus DNA|Classe I · dsDNA|Herpesvirus β",f:{src:"A",pat:"C",loc:"Intracel·lular",bal:"Classe I (dsDNA)",env:"Embolcallat",cap:"Icosaèdric"},syn:["Pell i parts toves","SNC","Immunodeprimit"],dx:"PCR; compte amb el genoma integrat als telòmers heretat.",tx:"Ganciclovir o foscarnet en encefalitis del trasplantat.",inc:"Rosèola infantil (exantema sobtat) gairebé universal."},
+{id:"hhv7",n:"Herpesvirus humà 7",g:"V",cl:"Virus DNA|Classe I · dsDNA|Herpesvirus β",f:{src:"A",pat:"C",loc:"Intracel·lular",bal:"Classe I (dsDNA)",env:"Embolcallat",cap:"Icosaèdric"},syn:["Pell i parts toves"],dx:"PCR, poc utilitzada a la pràctica.",tx:"Simptomàtic.",inc:"Rosèola infantil, menys freqüent que l'HVH-6."},
+{id:"ebv",n:"Herpesvirus humà 4 (Epstein-Barr)",g:"V",cl:"Virus DNA|Classe I · dsDNA|Herpesvirus γ",f:{src:"A",pat:"C",loc:"Intracel·lular",bal:"Classe I (dsDNA)",env:"Embolcallat",cap:"Icosaèdric"},syn:["SNC","Limfàtica","Oncogènica","Hepatobiliar","Immunodeprimit"],dx:"IgM anti-VCA, IgG i EBNA (taula de fases); Paul-Bunnell en desús; PCR en immunodeprimits.",tx:"Simptomàtic; reduir la immunosupressió en la malaltia limfoproliferativa.",inc:"Mononucleosi infecciosa; limfoma de Burkitt i carcinoma nasofaringi."},
+{id:"hhv8",n:"Herpesvirus humà 8 (Kaposi)",g:"V",cl:"Virus DNA|Classe I · dsDNA|Herpesvirus γ",f:{src:"A",pat:"C",loc:"Intracel·lular",bal:"Classe I (dsDNA)",env:"Embolcallat",cap:"Icosaèdric"},syn:["Oncogènica","Immunodeprimit","Pell i parts toves"],dx:"Histologia amb LANA-1; PCR en plasma.",tx:"Antiretrovirals i quimioteràpia en el sarcoma de Kaposi.",inc:"Sarcoma de Kaposi, marcador de sida."}
+]);
+window.SP=(window.SP||[]).concat([
+{id:"rota",n:"Rotavirus",g:"V",cl:"Virus RNA|Classe III · dsRNA|Reovirus",f:{src:"A",pat:"A",loc:"Intracel·lular",bal:"Classe III (dsRNA)",env:"Nu",cap:"Icosaèdric"},syn:["Gastrointestinal","Toxínica"],dx:"Antigen en femta (ICT) o PCR.",tx:"Rehidratació oral. Vacuna oral atenuada.",inc:"Primera causa de mort per diarrea infantil al món."},
+{id:"polio",n:"Poliovirus",g:"V",cl:"Virus RNA|Classe IV · ssRNA+|Picornavirus",f:{src:"A",pat:"C",loc:"Intracel·lular",bal:"Classe IV (ssRNA+)",env:"Nu",cap:"Icosaèdric"},syn:["SNC"],dx:"Cultiu i PCR en femta i frotis faringi; LCR compatible.",tx:"Suport; cap antivíric. Vacunes Salk (inactivada) i Sabin (oral atenuada).",inc:"En fase d'erradicació; queden focus al Pakistan i l'Afganistan."},
+{id:"coxa",n:"Coxsackievirus A",g:"V",cl:"Virus RNA|Classe IV · ssRNA+|Picornavirus",f:{src:"A",pat:"C",loc:"Intracel·lular",bal:"Classe IV (ssRNA+)",env:"Nu",cap:"Icosaèdric"},syn:["Pell i parts toves","Respiratòria alta","SNC","Ocular"],dx:"PCR en frotis faringi, femta o LCR.",tx:"Simptomàtic.",inc:"Malaltia boca-mà-peu i herpangina en infants."},
+{id:"coxb",n:"Coxsackievirus B",g:"V",cl:"Virus RNA|Classe IV · ssRNA+|Picornavirus",f:{src:"A",pat:"C",loc:"Intracel·lular",bal:"Classe IV (ssRNA+)",env:"Nu",cap:"Icosaèdric"},syn:["Cardiovascular","SNC","Sèpsia"],dx:"PCR en LCR, sang o femta.",tx:"Simptomàtic; suport en la miocarditis.",inc:"Miopericarditis, pleurodínia i sèpsia neonatal."},
+{id:"echo",n:"Echovirus",g:"V",cl:"Virus RNA|Classe IV · ssRNA+|Picornavirus",f:{src:"A",pat:"C",loc:"Intracel·lular",bal:"Classe IV (ssRNA+)",env:"Nu",cap:"Icosaèdric"},syn:["SNC","Pell i parts toves","Sèpsia"],dx:"PCR en LCR i femta.",tx:"Simptomàtic.",inc:"Primera causa de meningitis asèptica a l'estiu."},
+{id:"ev71",n:"Enterovirus A71",g:"V",cl:"Virus RNA|Classe IV · ssRNA+|Picornavirus",f:{src:"A",pat:"C",loc:"Intracel·lular",bal:"Classe IV (ssRNA+)",env:"Nu",cap:"Icosaèdric"},syn:["SNC","Pell i parts toves"],dx:"PCR amb tipatge de l'enterovirus.",tx:"Simptomàtic; suport en la romboencefalitis.",inc:"Brots amb afectació neurològica greu en infants."},
+{id:"ev68",n:"Enterovirus D68",g:"V",cl:"Virus RNA|Classe IV · ssRNA+|Picornavirus",f:{src:"A",pat:"C",loc:"Intracel·lular",bal:"Classe IV (ssRNA+)",env:"Nu",cap:"Icosaèdric"},syn:["Respiratòria alta","SNC"],dx:"PCR respiratòria amb tipatge.",tx:"Simptomàtic.",inc:"Brots de bronquiolitis i de mielitis flàccida aguda."},
+{id:"rhin",n:"Rinovirus",g:"V",cl:"Virus RNA|Classe IV · ssRNA+|Picornavirus",f:{src:"A",pat:"A",loc:"Intracel·lular",bal:"Classe IV (ssRNA+)",env:"Nu",cap:"Icosaèdric"},syn:["Respiratòria alta"],dx:"PCR respiratòria multiplex; rarament cal.",tx:"Simptomàtic.",inc:"Primera causa del refredat comú i de reaguditzacions d'asma."},
+{id:"pev",n:"Parechovirus",g:"V",cl:"Virus RNA|Classe IV · ssRNA+|Picornavirus",f:{src:"A",pat:"A",loc:"Intracel·lular",bal:"Classe IV (ssRNA+)",env:"Nu",cap:"Icosaèdric"},syn:["SNC","Sèpsia","Gastrointestinal"],dx:"PCR específica en LCR i sang (no la detecta la PCR d'enterovirus).",tx:"Simptomàtic.",inc:"Sèpsia i meningoencefalitis en lactants petits."},
+{id:"hav",n:"Virus de l'hepatitis A",g:"V",cl:"Virus RNA|Classe IV · ssRNA+|Picornavirus",f:{src:"A",pat:"A",loc:"Intracel·lular",bal:"Classe IV (ssRNA+)",env:"Nu",cap:"Icosaèdric"},syn:["Hepatobiliar"],dx:"IgM anti-VHA.",tx:"Simptomàtic. Vacuna inactivada; immunoglobulina postexposició.",inc:"Transmissió entèrica; brots en HSH i viatgers. No cronifica."},
+{id:"noro",n:"Norovirus",g:"V",cl:"Virus RNA|Classe IV · ssRNA+|Calicivirus",f:{src:"A",pat:"A",loc:"Intracel·lular",bal:"Classe IV (ssRNA+)",env:"Nu",cap:"Icosaèdric"},syn:["Gastrointestinal"],dx:"PCR en femta.",tx:"Rehidratació.",inc:"Brots explosius en creuers, residències i escoles; dosi infectiva mínima."},
+{id:"hev",n:"Virus de l'hepatitis E",g:"V",cl:"Virus RNA|Classe IV · ssRNA+|Hepevirus",f:{src:"A,Z",pat:"A,C",loc:"Intracel·lular",bal:"Classe IV (ssRNA+)",env:"Nu",cap:"Icosaèdric"},syn:["SNC","Hepatobiliar","Immunodeprimit"],dx:"IgM anti-VHE (compte amb els falsos negatius) i PCR en sang i femta.",tx:"Simptomàtic; ribavirina en immunodeprimits.",inc:"En augment a la UE per carn de porc i senglar; molt greu en embarassades."},
+{id:"hiv",n:"Virus de la immunodeficiència humana",g:"V",cl:"Virus RNA|Classe VI · ssRNA-RT|Retrovirus",f:{src:"A",pat:"A",loc:"Intracel·lular",bal:"Classe VI (ssRNA-RT)",env:"Embolcallat",cap:"Icosaèdric"},syn:["Immunodeprimit","Síndrome febril","Congènita","Oncogènica"],dx:"Serologia de quarta generació (Ag p24 + anticossos) i confirmació per transferència Western; càrrega vírica i CD4 per al seguiment.",tx:"TARGA de per vida; PrEP i profilaxi postexposició.",inc:"24 milions de morts acumulades; epidèmia global encara activa."},
+{id:"htlv",n:"Virus limfotròfic humà de cèl·lules T",g:"V",cl:"Virus RNA|Classe VI · ssRNA-RT|Retrovirus",f:{src:"A",pat:"C",loc:"Intracel·lular",bal:"Classe VI (ssRNA-RT)",env:"Embolcallat",cap:"Icosaèdric"},syn:["Oncogènica","SNC","Immunodeprimit"],dx:"Serologia i PCR proviral.",tx:"No hi ha tractament curatiu; quimioteràpia en la leucèmia T de l'adult.",inc:"Japó, Carib i Amèrica del Sud; paraparèsia espàstica tropical."},
+{id:"dengue",n:"Virus del dengue",g:"V",cl:"Virus RNA|Classe IV · ssRNA+|Flavivirus",f:{src:"A",pat:"A,C",loc:"Intracel·lular",bal:"Classe IV (ssRNA+)",env:"Embolcallat",cap:"Icosaèdric"},vec:["Mosquit Aedes"],syn:["Síndrome febril","Hemorràgica"],dx:"Antigen NS1 i IgM, i RT-PCR en plasma; abans, descartar sempre la malària.",tx:"Suport i control hemodinàmic; evitar AINE. Vacunes en ús restringit.",inc:"390 milions d'infeccions l'any: l'arbovirosi més important."},
+{id:"fgroga",n:"Virus de la febre groga",g:"V",cl:"Virus RNA|Classe IV · ssRNA+|Flavivirus",f:{src:"A,Z",pat:"A,C",loc:"Intracel·lular",bal:"Classe IV (ssRNA+)",env:"Embolcallat",cap:"Icosaèdric"},vec:["Mosquit Aedes"],syn:["Síndrome febril","Hemorràgica","Hepatobiliar"],dx:"RT-PCR i serologia (compte amb la reacció creuada postvacunal).",tx:"Suport. Vacuna atenuada molt eficaç.",inc:"130.000 casos/any a Àfrica i Amèrica del Sud, amb 50% de mortalitat."},
+{id:"zika",n:"Virus Zika",g:"V",cl:"Virus RNA|Classe IV · ssRNA+|Flavivirus",f:{src:"A",pat:"A,C",loc:"Intracel·lular",bal:"Classe IV (ssRNA+)",env:"Embolcallat",cap:"Icosaèdric"},vec:["Mosquit Aedes"],syn:["Síndrome febril","Congènita","SNC"],dx:"RT-PCR en plasma i orina; IgM. També transmissió sexual i vertical.",tx:"Simptomàtic.",inc:"Epidèmia americana del 2015-2016 amb microcefàlia congènita."},
+{id:"wnv",n:"Virus del Nil occidental",g:"V",cl:"Virus RNA|Classe IV · ssRNA+|Flavivirus",f:{src:"Z",pat:"A,C",loc:"Intracel·lular",bal:"Classe IV (ssRNA+)",env:"Embolcallat",cap:"Icosaèdric"},vec:["Mosquit Culex"],syn:["Síndrome febril","SNC"],dx:"IgM en LCR i sèrum; RT-PCR (viremia curta).",tx:"Suport.",inc:"Més de 10.000 casos/any; circula a la Península amb brots equins i humans."},
+{id:"stlouis",n:"Virus de l'encefalitis de Saint Louis",g:"V",cl:"Virus RNA|Classe IV · ssRNA+|Flavivirus",f:{src:"Z",pat:"A,C",loc:"Intracel·lular",bal:"Classe IV (ssRNA+)",env:"Embolcallat",cap:"Icosaèdric"},vec:["Mosquit Culex"],syn:["Síndrome febril","SNC"],dx:"Serologia i PCR.",tx:"Suport.",inc:"Amèrica del Nord; encefalitis en gent gran."},
+{id:"hcv",n:"Virus de l'hepatitis C",g:"V",cl:"Virus RNA|Classe IV · ssRNA+|Flavivirus",f:{src:"A",pat:"A,C",loc:"Intracel·lular",bal:"Classe IV (ssRNA+)",env:"Embolcallat",cap:"Icosaèdric"},syn:["Congènita","Hepatobiliar","Oncogènica"],dx:"Anticossos anti-VHC i confirmació amb càrrega vírica (RNA).",tx:"Antivírics d'acció directa (-previr, -buvir, -asvir): curació en més del 95%.",inc:"Cronifica en més del 50%; sense vacuna."},
+{id:"chik",n:"Virus chikungunya",g:"V",cl:"Virus RNA|Classe IV · ssRNA+|Togavirus",f:{src:"A",pat:"A,C",loc:"Intracel·lular",bal:"Classe IV (ssRNA+)",env:"Embolcallat",cap:"Icosaèdric"},vec:["Mosquit Aedes"],syn:["SNC","Síndrome febril","Osteoarticular"],dx:"RT-PCR en la primera setmana; IgM després.",tx:"Simptomàtic; AINE un cop descartat el dengue.",inc:"Artràlgies que poden cronificar; mosquit tigre present a Catalunya."},
+{id:"eeq",n:"Virus de l'encefalitis equina",g:"V",cl:"Virus RNA|Classe IV · ssRNA+|Togavirus",f:{src:"Z",pat:"A,C",loc:"Intracel·lular",bal:"Classe IV (ssRNA+)",env:"Embolcallat",cap:"Icosaèdric"},vec:["Mosquit Culiseta","Mosquit Culex"],syn:["SNC","Síndrome febril"],dx:"Serologia i PCR; vigilància equina.",tx:"Suport.",inc:"Amèrica; l'oriental té una letalitat molt alta."},
+{id:"rube",n:"Virus de la rubèola",g:"V",cl:"Virus RNA|Classe IV · ssRNA+|Togavirus",f:{src:"A",pat:"A,C",loc:"Intracel·lular",bal:"Classe IV (ssRNA+)",env:"Embolcallat",cap:"Icosaèdric"},syn:["SNC","Pell i parts toves","Congènita","Osteoarticular"],dx:"IgM i IgG (cribratge en l'embaràs); PCR en la infecció congènita.",tx:"Simptomàtic. Vacuna triple vírica.",inc:"Eliminada a Europa; la síndrome de rubèola congènita és devastadora."},
+{id:"sars2",n:"SARS-CoV-2",g:"V",cl:"Virus RNA|Classe IV · ssRNA+|Coronavirus",f:{src:"A,Z",pat:"A,C",loc:"Intracel·lular",bal:"Classe IV (ssRNA+)",env:"Embolcallat",cap:"Helicoidal"},syn:["Pneumònia","Respiratòria alta","Sèpsia"],dx:"Antigen (ICT) i RT-PCR en mostra nasofaríngia.",tx:"Dexametasona i antiinflamatoris en la fase inflamatòria; antivírics en pacients de risc. Vacunes d'RNA.",inc:"Pandèmia iniciada a Wuhan el desembre del 2019."},
+{id:"mers",n:"MERS-CoV",g:"V",cl:"Virus RNA|Classe IV · ssRNA+|Coronavirus",f:{src:"Z",pat:"A,C",loc:"Intracel·lular",bal:"Classe IV (ssRNA+)",env:"Embolcallat",cap:"Helicoidal"},syn:["Pneumònia","Sèpsia"],dx:"RT-PCR de mostra respiratòria baixa.",tx:"Suport.",inc:"Península Aràbiga, per contacte amb camells; letalitat alta."},
+{id:"hcovc",n:"Coronavirus estacionals",g:"V",cl:"Virus RNA|Classe IV · ssRNA+|Coronavirus",f:{src:"A",pat:"A",loc:"Intracel·lular",bal:"Classe IV (ssRNA+)",env:"Embolcallat",cap:"Helicoidal"},syn:["Respiratòria alta"],dx:"PCR multiplex respiratòria.",tx:"Simptomàtic.",inc:"Refredats comuns d'hivern (229E, OC43, NL63, HKU1)."},
+{id:"influa",n:"Virus de la grip A",g:"V",cl:"Virus RNA|Classe V · ssRNA−|Ortomixovirus",f:{src:"A,Z",pat:"A",loc:"Intracel·lular",bal:"Classe V (ssRNA−)",env:"Embolcallat",cap:"Helicoidal"},syn:["Respiratòria alta","Pneumònia"],dx:"Antigen ràpid i PCR en aspirat nasofaringi.",tx:"Oseltamivir o zanamivir (inhibidors de la neuraminidasa). Vacuna anual.",inc:"Epidèmies estacionals i pandèmies pel reassortiment (genoma segmentat)."},
+{id:"influb",n:"Virus de la grip B",g:"V",cl:"Virus RNA|Classe V · ssRNA−|Ortomixovirus",f:{src:"A",pat:"A",loc:"Intracel·lular",bal:"Classe V (ssRNA−)",env:"Embolcallat",cap:"Helicoidal"},syn:["Respiratòria alta","Pneumònia"],dx:"Antigen ràpid i PCR.",tx:"Oseltamivir; vacuna anual (llinatge Victoria des del 2022).",inc:"Només dos llinatges; sobretot en infants."},
+{id:"paraf",n:"Virus parainfluença",g:"V",cl:"Virus RNA|Classe V · ssRNA−|Paramixovirus",f:{src:"A",pat:"C",loc:"Intracel·lular",bal:"Classe V (ssRNA−)",env:"Embolcallat",cap:"Helicoidal"},syn:["Respiratòria alta","Pneumònia"],dx:"PCR multiplex respiratòria; shell vial.",tx:"Simptomàtic; corticoides en el crup.",inc:"Primera causa de laringotraqueïtis (crup)."},
+{id:"vrs",n:"Virus respiratori sincicial",g:"V",cl:"Virus RNA|Classe V · ssRNA−|Paramixovirus",f:{src:"A",pat:"C",loc:"Intracel·lular",bal:"Classe V (ssRNA−)",env:"Embolcallat",cap:"Helicoidal"},syn:["Respiratòria alta","Pneumònia"],dx:"Antigen ràpid i PCR en aspirat nasofaringi.",tx:"Suport; nirsevimab en lactants i vacuna a partir dels 60 anys.",inc:"Primera causa de bronquiolitis en menors d'un any."},
+{id:"parot",n:"Virus de la parotiditis",g:"V",cl:"Virus RNA|Classe V · ssRNA−|Paramixovirus",f:{src:"A",pat:"C",loc:"Intracel·lular",bal:"Classe V (ssRNA−)",env:"Embolcallat",cap:"Helicoidal"},syn:["Respiratòria alta","SNC","ITS i urogenital"],dx:"IgM i PCR en saliva i orina.",tx:"Simptomàtic. Vacuna triple vírica.",inc:"Brots en joves tot i la vacunació; orquitis en adults."},
+{id:"xara",n:"Virus del xarampió",g:"V",cl:"Virus RNA|Classe V · ssRNA−|Paramixovirus",f:{src:"A",pat:"C",loc:"Intracel·lular",bal:"Classe V (ssRNA−)",env:"Embolcallat",cap:"Helicoidal"},syn:["Pell i parts toves","Pneumònia","SNC","Immunodeprimit"],dx:"IgM i PCR en orina i frotis faringi; taques de Koplik.",tx:"Suport i vitamina A. Vacuna triple vírica.",inc:"Molt contagiós; rebrots per baixa cobertura vacunal; panencefalitis tardana."},
+{id:"hanta",n:"Hantavirus",g:"V",cl:"Virus RNA|Classe V · ssRNA−|Bunyavirus",f:{src:"Z",pat:"C",loc:"Intracel·lular",bal:"Classe V (ssRNA−)",env:"Embolcallat",cap:"Helicoidal"},syn:["Renal","Pneumònia","Hemorràgica"],dx:"Serologia i RT-PCR; antecedent d'exposició a excrements de rosegadors.",tx:"Suport; diàlisi o ECMO segons la forma.",inc:"Febre hemorràgica amb síndrome renal a Euràsia; síndrome cardiopulmonar a Amèrica."},
+{id:"tosc",n:"Virus Toscana",g:"V",cl:"Virus RNA|Classe V · ssRNA−|Bunyavirus",f:{src:"Z",pat:"C",loc:"Intracel·lular",bal:"Classe V (ssRNA−)",env:"Embolcallat",cap:"Helicoidal"},vec:["Flebòtom"],syn:["SNC","Síndrome febril"],dx:"PCR i serologia en LCR i sèrum.",tx:"Suport.",inc:"Causa estival de meningitis asèptica a la Mediterrània."},
+{id:"cchf",n:"Virus de Crimea-Congo",g:"V",cl:"Virus RNA|Classe V · ssRNA−|Bunyavirus",f:{src:"Z",pat:"C",loc:"Intracel·lular",bal:"Classe V (ssRNA−)",env:"Embolcallat",cap:"Helicoidal"},vec:["Paparra dura"],syn:["Hemorràgica","Síndrome febril","Hepatobiliar"],dx:"RT-PCR en laboratori d'alta seguretat; aïllament estricte del pacient.",tx:"Suport; ribavirina discutida.",inc:"Letalitat fins al 40%; casos autòctons a l'Estat espanyol des del 2016."},
+{id:"rvf",n:"Virus de la febre de la vall del Rift",g:"V",cl:"Virus RNA|Classe V · ssRNA−|Bunyavirus",f:{src:"Z",pat:"C",loc:"Intracel·lular",bal:"Classe V (ssRNA−)",env:"Embolcallat",cap:"Helicoidal"},vec:["Mosquit Aedes","Mosquit Culex"],syn:["Hemorràgica","SNC","Ocular","Síndrome febril"],dx:"RT-PCR i serologia.",tx:"Suport.",inc:"Epizoòties a Àfrica amb avortaments massius en el bestiar."},
+{id:"calif",n:"Virus de l'encefalitis de Califòrnia",g:"V",cl:"Virus RNA|Classe V · ssRNA−|Bunyavirus",f:{src:"Z",pat:"C",loc:"Intracel·lular",bal:"Classe V (ssRNA−)",env:"Embolcallat",cap:"Helicoidal"},vec:["Mosquit Aedes"],syn:["SNC"],dx:"Serologia.",tx:"Suport.",inc:"Encefalitis en menors de setze anys; mortalitat de l'1%."},
+{id:"orop",n:"Virus d'Oropouche",g:"V",cl:"Virus RNA|Classe V · ssRNA−|Bunyavirus",f:{src:"Z",pat:"C",loc:"Intracel·lular",bal:"Classe V (ssRNA−)",env:"Embolcallat",cap:"Helicoidal"},vec:["Mosquit Culicoides"],syn:["Síndrome febril","SNC"],dx:"RT-PCR i serologia.",tx:"Suport.",inc:"Brots a l'Amazònia, en expansió a Amèrica Llatina."},
+{id:"lassa",n:"Virus de Lassa",g:"V",cl:"Virus RNA|Classe V · ssRNA−|Arenavirus",f:{src:"Z",pat:"C",loc:"Intracel·lular",bal:"Classe V (ssRNA−)",env:"Embolcallat",cap:"Helicoidal"},syn:["Hemorràgica","Síndrome febril"],dx:"RT-PCR en laboratori d'alta seguretat.",tx:"Ribavirina precoç; aïllament.",inc:"Àfrica occidental; reservori de rosegadors; sordesa com a seqüela."},
+{id:"lcmv",n:"Virus de la coriomeningitis limfocítica",g:"V",cl:"Virus RNA|Classe V · ssRNA−|Arenavirus",f:{src:"Z",pat:"C",loc:"Intracel·lular",bal:"Classe V (ssRNA−)",env:"Embolcallat",cap:"Helicoidal"},syn:["SNC"],dx:"Serologia i PCR en LCR.",tx:"Suport.",inc:"Reservori de ratolins; infecció congènita amb hidrocefàlia i coriorretinitis."},
+{id:"hdv",n:"Virus de l'hepatitis D",g:"V",cl:"Virus RNA|Classe V · ssRNA−|Deltavirus",f:{src:"A",pat:"C",loc:"Intracel·lular",bal:"Classe V (ssRNA−)",env:"Embolcallat",cap:"Helicoidal"},syn:["Hepatobiliar"],dx:"RNA del VHD en plasma en pacients amb VHB.",tx:"Interferó α a dosis altes 12 mesos; bulevirtide. Prevenció: vacuna del VHB.",inc:"Afecta el 13% dels portadors crònics de VHB; sobreinfecció molt greu."},
+{id:"ebola",n:"Virus de l'Ebola",g:"V",cl:"Virus RNA|Classe V · ssRNA−|Filovirus",f:{src:"Z",pat:"A",loc:"Intracel·lular",bal:"Classe V (ssRNA−)",env:"Embolcallat",cap:"Helicoidal"},syn:["SNC","Hemorràgica","Síndrome febril","Sèpsia"],dx:"RT-PCR en laboratori de bioseguretat 4; aïllament estricte.",tx:"Suport intensiu i anticossos monoclonals; vacuna rVSV-ZEBOV.",inc:"Brots a l'Àfrica central i occidental amb letalitat molt alta."},
+{id:"marburg",n:"Virus de Marburg",g:"V",cl:"Virus RNA|Classe V · ssRNA−|Filovirus",f:{src:"Z",pat:"A",loc:"Intracel·lular",bal:"Classe V (ssRNA−)",env:"Embolcallat",cap:"Helicoidal"},syn:["SNC","Hemorràgica","Síndrome febril","Sèpsia"],dx:"RT-PCR en laboratori de bioseguretat 4.",tx:"Suport intensiu; no hi ha vacuna autoritzada.",inc:"Reservori en ratpenats de les coves; brots amb letalitat molt alta."},
+{id:"rabia",n:"Virus de la ràbia",g:"V",cl:"Virus RNA|Classe V · ssRNA−|Rabdovirus",f:{src:"Z",pat:"A",loc:"Intracel·lular",bal:"Classe V (ssRNA−)",env:"Embolcallat",cap:"Helicoidal"},syn:["SNC"],dx:"PCR en saliva i biòpsia de nuca; cossos de Negri post mortem.",tx:"Profilaxi postexposició: rentat de la ferida, vacuna i immunoglobulina. Un cop hi ha símptomes, és mortal.",inc:"Desenes de milers de morts l'any; gos com a transmissor principal."}
+]);
+window.REF={"tpal":{"p":105,"s":"8.1. Treponema","c":"8. Els espiroquetals"},"bbur":{"p":106,"s":"8.2. Borrelia burgdorferi","c":"8. Els espiroquetals"},"brec":{"p":106,"s":"8.2. Borrelia burgdorferi","c":"8. Els espiroquetals"},"lint":{"p":107,"s":"8.3. Leptospira (interrogans, ictohaemorrhagiae)","c":"8. Els espiroquetals"},"bfra":{"p":111,"s":"9.1. \u0007Gracilicuts: Porphyromonas, Prevotella, fusobacteris i","c":"9. Bacteris anaerobis no espiroquetals"},"prev":{"p":111,"s":"9.1. \u0007Gracilicuts: Porphyromonas, Prevotella, fusobacteris i","c":"9. Bacteris anaerobis no espiroquetals"},"porp":{"p":111,"s":"9.1. \u0007Gracilicuts: Porphyromonas, Prevotella, fusobacteris i","c":"9. Bacteris anaerobis no espiroquetals"},"fuso":{"p":105,"s":"8.1. Treponema","c":"8. Els espiroquetals"},"sbmo":{"p":111,"s":"9.1. \u0007Gracilicuts: Porphyromonas, Prevotella, fusobacteris i","c":"9. Bacteris anaerobis no espiroquetals"},"pept":{"p":111,"s":"9.1. \u0007Gracilicuts: Porphyromonas, Prevotella, fusobacteris i","c":"9. Bacteris anaerobis no espiroquetals"},"veil":{"p":111,"s":"9.1. \u0007Gracilicuts: Porphyromonas, Prevotella, fusobacteris i","c":"9. Bacteris anaerobis no espiroquetals"},"gvag":{"p":113,"s":"9.2.1. Bifidobacteris","c":"9. Bacteris anaerobis no espiroquetals"},"aisr":{"p":114,"s":"9.2.2. Actinomyces israelii","c":"9. Bacteris anaerobis no espiroquetals"},"mobi":{"p":114,"s":"9.2.3. Mobiluncus","c":"9. Bacteris anaerobis no espiroquetals"},"cbot":{"p":115,"s":"10.1. Clostridium botulinum","c":"10. Firmicuts anaerobis. Clostridium-Clostridioides"},"ctet":{"p":116,"s":"10.2. Clostridium tetani","c":"10. Firmicuts anaerobis. Clostridium-Clostridioides"},"cper":{"p":118,"s":"10.2. Clostridium perfringens","c":"10. Firmicuts anaerobis. Clostridium-Clostridioides"},"cdif":{"p":119,"s":"10.4. Clostridioides difficile","c":"10. Firmicuts anaerobis. Clostridium-Clostridioides"},"cjej":{"p":122,"s":"11.1.1. Campylobacter jejuni, C. coli, C. faecalis","c":"11. Proteobacteris"},"hpyl":{"p":123,"s":"11.1.2. Helicobacter pylori","c":"11. Proteobacteris"},"kpne":{"p":124,"s":"11.2.1. Klebsiella, Enterobacter, Serratia i Citrobacter (KESC)","c":"11. Proteobacteris"},"ecloa":{"p":124,"s":"11.2.1. Klebsiella, Enterobacter, Serratia i Citrobacter (KESC)","c":"11. Proteobacteris"},"smar":{"p":124,"s":"11.2.1. Klebsiella, Enterobacter, Serratia i Citrobacter (KESC)","c":"11. Proteobacteris"},"citr":{"p":124,"s":"11.2.1. Klebsiella, Enterobacter, Serratia i Citrobacter (KESC)","c":"11. Proteobacteris"},"pmir":{"p":125,"s":"11.2.2. Proteus, Providencia, Morganella (morganel·làcies o PPM).","c":"11. Proteobacteris"},"mmor":{"p":125,"s":"11.2.2. Proteus, Providencia, Morganella (morganel·làcies o PPM).","c":"11. Proteobacteris"},"pret":{"p":125,"s":"11.2.2. Proteus, Providencia, Morganella (morganel·làcies o PPM).","c":"11. Proteobacteris"},"ecol":{"p":126,"s":"11.2.3. Escherichia coli","c":"11. Proteobacteris"},"shig":{"p":127,"s":"11.3.1. Shigella","c":"11. Proteobacteris"},"styp":{"p":128,"s":"11.3.2. Salmonella","c":"11. Proteobacteris"},"sent":{"p":128,"s":"11.3.2. Salmonella","c":"11. Proteobacteris"},"yent":{"p":130,"s":"11.3.3.1. Yersinia enterocolitica","c":"11. Proteobacteris"},"ypes":{"p":131,"s":"11.3.3.2. Yersinia pestis","c":"11. Proteobacteris"},"ahyd":{"p":133,"s":"11.4.1. Aeromonadals. Aeromonas hydrophila","c":"11. Proteobacteris"},"vcho":{"p":134,"s":"11.4.2. Vibrionàcies. Vibrio cholerae","c":"11. Proteobacteris"},"vpar":{"p":134,"s":"11.4.2. Vibrionàcies. Vibrio cholerae","c":"11. Proteobacteris"},"vvul":{"p":134,"s":"11.4.2. Vibrionàcies. Vibrio cholerae","c":"11. Proteobacteris"},"smal":{"p":136,"s":"11.5.1. Xantomonadals: Stenotrophomonas maltophilia","c":"11. Proteobacteris"},"paer":{"p":137,"s":"11.5.2.1. Pseudomonas aeruginosa","c":"11. Proteobacteris"},"abau":{"p":139,"s":"11.5.2.2. Acinetobacter baumannii","c":"11. Proteobacteris"},"mcat":{"p":140,"s":"11.5.2.3. Moraxella catarrhalis","c":"11. Proteobacteris"},"chom":{"p":141,"s":"11.5.3. Cardiobacterials. Cardiobacterium hominis","c":"11. Proteobacteris"},"pmul":{"p":142,"s":"11.6.1.1. Pasteurella multocida","c":"11. Proteobacteris"},"hinf":{"p":143,"s":"11.6.1.2. Haemophilus","c":"11. Proteobacteris"},"hduc":{"p":143,"s":"11.6.1.2. Haemophilus","c":"11. Proteobacteris"},"aact":{"p":144,"s":"11.6.1.2. Aggregatibacter actinomycetemcomitans","c":"11. Proteobacteris"},"lpne":{"p":144,"s":"11.6.2.1. Legionella pneumophila","c":"11. Proteobacteris"},"cbur":{"p":146,"s":"11.6.2.2. Coxiella burnetii","c":"11. Proteobacteris"},"bcep":{"p":149,"s":"11.7.1.1. Burkholderia cepacia","c":"11. Proteobacteris"},"axyl":{"p":149,"s":"11.7.1.2. Achromobacter xylosoxidans","c":"11. Proteobacteris"},"afae":{"p":149,"s":"11.7.1.3. Alcaligenes faecalis","c":"11. Proteobacteris"},"bper":{"p":150,"s":"11.7.1.4. Bordetella pertussis","c":"11. Proteobacteris"},"ngon":{"p":151,"s":"11.7.2.1. Neisseria gonorroheae","c":"11. Proteobacteris"},"nmen":{"p":152,"s":"11.7.2.2. Neisseria meningitidis","c":"11. Proteobacteris"},"ecor":{"p":153,"s":"11.7.2.3. Eikenella corrodens","c":"11. Proteobacteris"},"kkin":{"p":153,"s":"11.7.2.4. Kingella kingae","c":"11. Proteobacteris"},"bmel":{"p":155,"s":"11.8.1.1. Brucella mellitensis, B. abortus, B. suis i B. canis","c":"11. Proteobacteris"},"bhen":{"p":156,"s":"11.8.1.2. Bartonella","c":"11. Proteobacteris"},"bqui":{"p":156,"s":"11.8.1.2. Bartonella","c":"11. Proteobacteris"},"bbac":{"p":156,"s":"11.8.1.2. Bartonella","c":"11. Proteobacteris"},"rcon":{"p":159,"s":"11.8.2.1. Rickettsiosis causants de febres botonoses.","c":"11. Proteobacteris"},"rric":{"p":158,"s":"11.8.2. Rickettsials","c":"11. Proteobacteris"},"rslo":{"p":159,"s":"11.8.2.1. Rickettsiosis causants de febres botonoses.","c":"11. Proteobacteris"},"rpro":{"p":160,"s":"11.8.2.2. Rickettsiosis causants de tifus","c":"11. Proteobacteris"},"rtyp":{"p":160,"s":"11.8.2.2. Rickettsiosis causants de tifus","c":"11. Proteobacteris"},"otsu":{"p":161,"s":"11.8.2.3. Orientia tsutsugamushi","c":"11. Proteobacteris"},"apha":{"p":161,"s":"11.8.2.4. Anaplasma (Ehrlichia) phagocytophilum","c":"11. Proteobacteris"},"bcer":{"p":164,"s":"12.1.1. Bacillus cereus","c":"12. Firmicuts aerotolerants (1)"},"bant":{"p":165,"s":"12.1.2. Bacillus anthracis","c":"12. Firmicuts aerotolerants (1)"},"lmon":{"p":165,"s":"12.2. Listeria monocytogenes","c":"12. Firmicuts aerotolerants (1)"},"saur":{"p":167,"s":"13.1. Staphylococcus aureus","c":"13. Firmicuts aerotolerants (i 2)"},"sepi":{"p":167,"s":"13.1. Staphylococcus aureus","c":"13. Firmicuts aerotolerants (i 2)"},"ssap":{"p":167,"s":"13.1. Staphylococcus aureus","c":"13. Firmicuts aerotolerants (i 2)"},"slug":{"p":167,"s":"13.1. Staphylococcus aureus","c":"13. Firmicuts aerotolerants (i 2)"},"lact":{"p":171,"s":"14.1. Lactobacillus","c":"14. Firmicuts lactobacil·lals"},"svir":{"p":172,"s":"14.2.1.1. Streptococcus grup viridans","c":"14. Firmicuts lactobacil·lals"},"smut":{"p":175,"s":"14.2.2.1. Streptococcus pyogenes","c":"14. Firmicuts lactobacil·lals"},"spne":{"p":174,"s":"14.2.1.2. Streptococcus pneumoniae","c":"14. Firmicuts lactobacil·lals"},"spyo":{"p":175,"s":"14.2.2.1. Streptococcus pyogenes","c":"14. Firmicuts lactobacil·lals"},"saga":{"p":177,"s":"14.2.2.2. Streptococcus agalactiae","c":"14. Firmicuts lactobacil·lals"},"sgal":{"p":178,"s":"14.2.3.1. Grup Streptococcus gallolyticus","c":"14. Firmicuts lactobacil·lals"},"efae":{"p":179,"s":"14.3. Enterococcus","c":"14. Firmicuts lactobacil·lals"},"efac":{"p":179,"s":"14.3. Enterococcus","c":"14. Firmicuts lactobacil·lals"},"erhu":{"p":179,"s":"14.4. Erisipelotricals: Erysipelothrix rhusiopathiae","c":"14. Firmicuts lactobacil·lals"},"ctra":{"p":181,"s":"15.1.1. Chlamydia trachomatis","c":"15. Bacteris sense capa de peptidoglican"},"cpne":{"p":181,"s":"15.1.1. Chlamydia trachomatis","c":"15. Bacteris sense capa de peptidoglican"},"cpsi":{"p":181,"s":"15.1.1. Chlamydia trachomatis","c":"15. Bacteris sense capa de peptidoglican"},"mpne":{"p":184,"s":"15.2.1. Mycoplasma pneumoniae","c":"15. Bacteris sense capa de peptidoglican"},"mgen":{"p":185,"s":"15.2.2. Mycoplasma genitalium","c":"15. Bacteris sense capa de peptidoglican"},"mhom":{"p":185,"s":"15.2.3. Mycoplasma hominis","c":"15. Bacteris sense capa de peptidoglican"},"uure":{"p":186,"s":"15.2.4. Ureaplasma","c":"15. Bacteris sense capa de peptidoglican"},"noca":{"p":188,"s":"16.1. Nocardia","c":"16. Actinomicetals aerotolerants"},"cdip":{"p":189,"s":"16.2.1. Corynebacterium diphtheriae","c":"16. Actinomicetals aerotolerants"},"cjei":{"p":190,"s":"16.2.2. Corynebacterium jeikeium","c":"16. Actinomicetals aerotolerants"},"cacn":{"p":191,"s":"16.3. Cutibacterium acnes","c":"16. Actinomicetals aerotolerants"},"twhi":{"p":191,"s":"16.4. Tropheryma whipplei","c":"16. Actinomicetals aerotolerants"},"mfor":{"p":196,"s":"17.4. Mycobacterium leprae","c":"17. Actinomicetals. Micobacteris"},"mabs":{"p":196,"s":"17.4. Mycobacterium leprae","c":"17. Actinomicetals. Micobacteris"},"mche":{"p":196,"s":"17.4. Mycobacterium leprae","c":"17. Actinomicetals. Micobacteris"},"mavi":{"p":196,"s":"17.4. Mycobacterium leprae","c":"17. Actinomicetals. Micobacteris"},"mkan":{"p":196,"s":"17.4. Mycobacterium leprae","c":"17. Actinomicetals. Micobacteris"},"mmar":{"p":196,"s":"17.4. Mycobacterium leprae","c":"17. Actinomicetals. Micobacteris"},"mxen":{"p":196,"s":"17.4. Mycobacterium leprae","c":"17. Actinomicetals. Micobacteris"},"mchi":{"p":196,"s":"17.4. Mycobacterium leprae","c":"17. Actinomicetals. Micobacteris"},"mulc":{"p":196,"s":"17.3. Mycobacterium ulcerans","c":"17. Actinomicetals. Micobacteris"},"mlep":{"p":196,"s":"17.4. Mycobacterium leprae","c":"17. Actinomicetals. Micobacteris"},"mtub":{"p":203,"s":"Actinomicetals. Mycobacterium tuberculosis","c":"18. Actinomicetals. Mycobacterium tuberculosis"},"ehis":{"p":229,"s":"20.1.1. Entamoeba histolytica","c":"20. Protozous no apicomplexos de cavitats obertes"},"nfow":{"p":231,"s":"20.1.2. Naegleria fowleri","c":"20. Protozous no apicomplexos de cavitats obertes"},"acan":{"p":232,"s":"20.1.3. Acanthamoeba","c":"20. Protozous no apicomplexos de cavitats obertes"},"bcol":{"p":234,"s":"20.2. Ciliats: Balantidium coli","c":"20. Protozous no apicomplexos de cavitats obertes"},"tvag":{"p":234,"s":"20.3.1. Trichomonas vaginalis","c":"20. Protozous no apicomplexos de cavitats obertes"},"glam":{"p":235,"s":"20.3.2. Giardia lamblia","c":"20. Protozous no apicomplexos de cavitats obertes"},"tbru":{"p":237,"s":"21.1.1. Trypanosoma brucei","c":"21. Protozous no apicomplexos: els tripanosòmids (Trypanosoma i Leishmania)"},"tcru":{"p":239,"s":"21.1.2. Trypanosoma cruzi","c":"21. Protozous no apicomplexos: els tripanosòmids (Trypanosoma i Leishmania)"},"linf":{"p":245,"s":"21.2. Leishmania","c":"21. Protozous no apicomplexos: els tripanosòmids (Trypanosoma i Leishmania)"},"ldon":{"p":245,"s":"21.2. Leishmania","c":"21. Protozous no apicomplexos: els tripanosòmids (Trypanosoma i Leishmania)"},"lmaj":{"p":245,"s":"21.2. Leishmania","c":"21. Protozous no apicomplexos: els tripanosòmids (Trypanosoma i Leishmania)"},"ltro":{"p":245,"s":"21.2. Leishmania","c":"21. Protozous no apicomplexos: els tripanosòmids (Trypanosoma i Leishmania)"},"lmex":{"p":245,"s":"21.2. Leishmania","c":"21. Protozous no apicomplexos: els tripanosòmids (Trypanosoma i Leishmania)"},"cpar":{"p":249,"s":"22.1. Intestinals: Cryptosporidium, Cystoisospora i Cyclospora","c":"22. Apicomplexos"},"cbel":{"p":249,"s":"22.1. Intestinals: Cryptosporidium, Cystoisospora i Cyclospora","c":"22. Apicomplexos"},"ccay":{"p":249,"s":"22.1. Intestinals: Cryptosporidium, Cystoisospora i Cyclospora","c":"22. Apicomplexos"},"tgon":{"p":252,"s":"22.2.1. Toxoplasma gondii","c":"22. Apicomplexos"},"pfal":{"p":254,"s":"22.2.2. Plasmodium","c":"22. Apicomplexos"},"pviv":{"p":254,"s":"22.2.2. Plasmodium","c":"22. Apicomplexos"},"pova":{"p":254,"s":"22.2.2. Plasmodium","c":"22. Apicomplexos"},"pmal":{"p":254,"s":"22.2.2. Plasmodium","c":"22. Apicomplexos"},"pkno":{"p":254,"s":"22.2.2. Plasmodium","c":"22. Apicomplexos"},"egra":{"p":263,"s":"23.1.1. Echinococcus granulosus","c":"23. Platihelmints"},"emul":{"p":263,"s":"23.1.1. Echinococcus granulosus","c":"23. Platihelmints"},"tsol":{"p":266,"s":"23.1.2. Taenia","c":"23. Platihelmints"},"tsag":{"p":266,"s":"23.1.2. Taenia","c":"23. Platihelmints"},"dlat":{"p":268,"s":"23.1.3. Dibothriocephalus latus","c":"23. Platihelmints"},"hnan":{"p":270,"s":"23.1.4. Hymenolepis nana","c":"23. Platihelmints"},"fhep":{"p":272,"s":"23.2.1. Fasciola","c":"23. Platihelmints"},"cosi":{"p":274,"s":"23.2.2. Clonorchis sinensis","c":"23. Platihelmints"},"oviv":{"p":274,"s":"23.2.3. Opistorchis","c":"23. Platihelmints"},"ofel":{"p":274,"s":"23.2.3. Opistorchis","c":"23. Platihelmints"},"sman":{"p":275,"s":"23.2.4. Schistosoma","c":"23. Platihelmints"},"shae":{"p":275,"s":"23.2.4. Schistosoma","c":"23. Platihelmints"},"sjap":{"p":275,"s":"23.2.4. Schistosoma","c":"23. Platihelmints"},"ever":{"p":279,"s":"24.1.1. Enterobius vermicularis","c":"24. Nematohelmints: nematodes"},"ttri":{"p":280,"s":"24.1.2. Trichuris trichiura","c":"24. Nematohelmints: nematodes"},"alum":{"p":281,"s":"24.1.3. Ascaris lumbricoides","c":"24. Nematohelmints: nematodes"},"aduo":{"p":283,"s":"24.1.4. Ancylostoma duodenale i Necator americanus","c":"24. Nematohelmints: nematodes"},"name":{"p":283,"s":"24.1.4. Ancylostoma duodenale i Necator americanus","c":"24. Nematohelmints: nematodes"},"sste":{"p":284,"s":"24.1.5. Strongyloides stercoralis","c":"24. Nematohelmints: nematodes"},"tcan":{"p":286,"s":"24.1.6. Toxocara canis","c":"24. Nematohelmints: nematodes"},"wban":{"p":288,"s":"24.2.1. Wuchereria bancrofti i Brugia malayi","c":"24. Nematohelmints: nematodes"},"bmal":{"p":288,"s":"24.2.1. Wuchereria bancrofti i Brugia malayi","c":"24. Nematohelmints: nematodes"},"ovol":{"p":289,"s":"24.2.2. Onchocerca volvulus i Loa loa","c":"24. Nematohelmints: nematodes"},"loal":{"p":289,"s":"24.2.2. Onchocerca volvulus i Loa loa","c":"24. Nematohelmints: nematodes"},"dmed":{"p":291,"s":"24.2.3. Dracunculus menidensis","c":"24. Nematohelmints: nematodes"},"tspi":{"p":292,"s":"24.2.4. Trichinella spiralis","c":"24. Nematohelmints: nematodes"},"ssca":{"p":295,"s":"25.1. Sarcoptes scabiei","c":"25. Epíleg: els àcars"},"ebie":{"p":299,"s":"Característiques generals del fongs","c":"26. Característiques generals del fongs"},"ence":{"p":303,"s":"26.6. La diagnosi","c":"26. Característiques generals del fongs"},"pjir":{"p":312,"s":"28.2. Pneumocystis jirovecii","c":"28. Fongs unicel·lulars"},"cneo":{"p":313,"s":"28.3. Cryptococcus","c":"28. Fongs unicel·lulars"},"cgat":{"p":313,"s":"28.3. Cryptococcus","c":"28. Fongs unicel·lulars"},"calb":{"p":314,"s":"28.4. Candida","c":"28. Fongs unicel·lulars"},"cgla":{"p":314,"s":"28.4. Candida","c":"28. Fongs unicel·lulars"},"cpara":{"p":314,"s":"28.4. Candida","c":"28. Fongs unicel·lulars"},"ctro":{"p":314,"s":"28.4. Candida","c":"28. Fongs unicel·lulars"},"ckru":{"p":314,"s":"28.4. Candida","c":"28. Fongs unicel·lulars"},"caur":{"p":314,"s":"28.4. Candida","c":"28. Fongs unicel·lulars"},"rhiz":{"p":317,"s":"29.1. Fongs filamentosos no septats: mucorals","c":"29. Fongs filamentosos sistèmics"},"mucor":{"p":317,"s":"29.1. Fongs filamentosos no septats: mucorals","c":"29. Fongs filamentosos sistèmics"},"afum":{"p":318,"s":"29.2.1. Aspergillus","c":"29. Fongs filamentosos sistèmics"},"fusa":{"p":320,"s":"29.2.2. Fusarium","c":"29. Fongs filamentosos sistèmics"},"mfur":{"p":323,"s":"30.1. Malassezia","c":"30. Fongs filamentosos. Dermatòfits"},"trub":{"p":324,"s":"30.2. Trichophyton, Microsporum, Epidermophyton","c":"30. Fongs filamentosos. Dermatòfits"},"tint":{"p":324,"s":"30.2. Trichophyton, Microsporum, Epidermophyton","c":"30. Fongs filamentosos. Dermatòfits"},"tmen":{"p":324,"s":"30.2. Trichophyton, Microsporum, Epidermophyton","c":"30. Fongs filamentosos. Dermatòfits"},"mcan":{"p":324,"s":"30.2. Trichophyton, Microsporum, Epidermophyton","c":"30. Fongs filamentosos. Dermatòfits"},"mgyp":{"p":324,"s":"30.2. Trichophyton, Microsporum, Epidermophyton","c":"30. Fongs filamentosos. Dermatòfits"},"eflo":{"p":324,"s":"30.2. Trichophyton, Microsporum, Epidermophyton","c":"30. Fongs filamentosos. Dermatòfits"},"ssch":{"p":329,"s":"31.1. Micosis locals. Sporothrix schenckii","c":"31. Fongs dimorfs"},"hcap":{"p":330,"s":"31.2.1. Histoplasma capsulatum","c":"31. Fongs dimorfs"},"bder":{"p":330,"s":"31.2.2. Blastomyces dermatidis","c":"31. Fongs dimorfs"},"cimm":{"p":332,"s":"31.2.3. Coccidioides imitis, C. posadasii","c":"31. Fongs dimorfs"},"cpos":{"p":332,"s":"31.2.3. Coccidioides imitis, C. posadasii","c":"31. Fongs dimorfs"},"pbra":{"p":332,"s":"31.2.4. Paracoccidioides brasiliensis","c":"31. Fongs dimorfs"},"tmar":{"p":333,"s":"31.2.5. Talaromyces marneffei","c":"31. Fongs dimorfs"},"hpv":{"p":359,"s":"34.1. Virus DNA nus. Papilomavirus","c":"34. Virus DNA nus. PaPo"},"jcv":{"p":361,"s":"34.2. Poliomavirus","c":"34. Virus DNA nus. PaPo"},"bkv":{"p":361,"s":"34.2. Poliomavirus","c":"34. Virus DNA nus. PaPo"},"mcv":{"p":361,"s":"34.2. Poliomavirus","c":"34. Virus DNA nus. PaPo"},"b19":{"p":365,"s":"35.1. Parvovirus","c":"35. Virus DNA nus i poxvirus. PAP"},"adv":{"p":366,"s":"35.2. Adenovirus","c":"35. Virus DNA nus i poxvirus. PAP"},"vvar":{"p":368,"s":"35.3. Poxvirus","c":"35. Virus DNA nus i poxvirus. PAP"},"mpox":{"p":368,"s":"35.3. Poxvirus","c":"35. Virus DNA nus i poxvirus. PAP"},"mcon":{"p":368,"s":"35.3. Poxvirus","c":"35. Virus DNA nus i poxvirus. PAP"},"hbv":{"p":371,"s":"Virus DNA embolcallats. Hepadnavirus","c":"36. Virus DNA embolcallats. Hepadnavirus"},"hsv1":{"p":377,"s":"37.1. Alfaherpesvirus","c":"37. Virus DNA embolcallats. Herpesvirus"},"hsv2":{"p":377,"s":"37.1. Alfaherpesvirus","c":"37. Virus DNA embolcallats. Herpesvirus"},"vzv":{"p":377,"s":"37.1. Alfaherpesvirus","c":"37. Virus DNA embolcallats. Herpesvirus"},"cmv":{"p":377,"s":"37.2. Betaherpesvirus","c":"37. Virus DNA embolcallats. Herpesvirus"},"hhv6":{"p":377,"s":"37.2. Betaherpesvirus","c":"37. Virus DNA embolcallats. Herpesvirus"},"hhv7":{"p":377,"s":"37.2. Betaherpesvirus","c":"37. Virus DNA embolcallats. Herpesvirus"},"ebv":{"p":378,"s":"37.3. Gammaherpesvirus","c":"37. Virus DNA embolcallats. Herpesvirus"},"hhv8":{"p":378,"s":"37.3. Gammaherpesvirus","c":"37. Virus DNA embolcallats. Herpesvirus"},"rota":{"p":383,"s":"38.1. Reovirus (rotavirus)","c":"38. Virus RNA nus"},"polio":{"p":387,"s":"38.2.1. Poliovirus","c":"38. Virus RNA nus"},"coxa":{"p":389,"s":"38.2.2. Enterovirus no-pòlio: coxsackievirus, echovirus, E68 i E71","c":"38. Virus RNA nus"},"coxb":{"p":389,"s":"38.2.2. Enterovirus no-pòlio: coxsackievirus, echovirus, E68 i E71","c":"38. Virus RNA nus"},"echo":{"p":389,"s":"38.2.2. Enterovirus no-pòlio: coxsackievirus, echovirus, E68 i E71","c":"38. Virus RNA nus"},"ev71":{"p":389,"s":"38.2.2. Enterovirus no-pòlio: coxsackievirus, echovirus, E68 i E71","c":"38. Virus RNA nus"},"ev68":{"p":389,"s":"38.2.2. Enterovirus no-pòlio: coxsackievirus, echovirus, E68 i E71","c":"38. Virus RNA nus"},"rhin":{"p":390,"s":"38.2.3. Rinovirus","c":"38. Virus RNA nus"},"pev":{"p":391,"s":"38.2.4. Parechovirus (PeV)","c":"38. Virus RNA nus"},"hav":{"p":392,"s":"38.2.5. Virus de l’hepatitis A. Enterovirus E72","c":"38. Virus RNA nus"},"noro":{"p":394,"s":"38.3. Calicivirus. Norovirus","c":"38. Virus RNA nus"},"hev":{"p":395,"s":"38.4. Hepevirus. Virus de l’hepatitis E","c":"38. Virus RNA nus"},"hiv":{"p":397,"s":"Virus RNA embolcallats. Els retrovirus. Virus de la immunodeficiència humana","c":"39. Virus RNA embolcallats. Els retrovirus. Virus de la immunodeficiència humana"},"htlv":{"p":397,"s":"Virus RNA embolcallats. Els retrovirus. Virus de la immunodeficiència humana","c":"39. Virus RNA embolcallats. Els retrovirus. Virus de la immunodeficiència humana"},"dengue":{"p":403,"s":"40.1.1. Flavivirus arbovirus","c":"40. Virus RNA embolcallats. Flavi i togavirus"},"fgroga":{"p":403,"s":"40.1.1. Flavivirus arbovirus","c":"40. Virus RNA embolcallats. Flavi i togavirus"},"zika":{"p":403,"s":"40.1.1. Flavivirus arbovirus","c":"40. Virus RNA embolcallats. Flavi i togavirus"},"wnv":{"p":403,"s":"40.1.1. Flavivirus arbovirus","c":"40. Virus RNA embolcallats. Flavi i togavirus"},"stlouis":{"p":403,"s":"40.1.1. Flavivirus arbovirus","c":"40. Virus RNA embolcallats. Flavi i togavirus"},"hcv":{"p":405,"s":"40.1.2. Flavivirus no arbovirus. Hepatitis C","c":"40. Virus RNA embolcallats. Flavi i togavirus"},"chik":{"p":406,"s":"40.2.1. Els togavirus arbovirus","c":"40. Virus RNA embolcallats. Flavi i togavirus"},"eeq":{"p":406,"s":"40.2.1. Els togavirus arbovirus","c":"40. Virus RNA embolcallats. Flavi i togavirus"},"rube":{"p":407,"s":"40.2.2. Togavirus no arbovirus. Rubèola","c":"40. Virus RNA embolcallats. Flavi i togavirus"},"sars2":{"p":409,"s":"Virus RNA embolcallats. Els coronavirus","c":"41. Virus RNA embolcallats. Els coronavirus"},"mers":{"p":409,"s":"Virus RNA embolcallats. Els coronavirus","c":"41. Virus RNA embolcallats. Els coronavirus"},"hcovc":{"p":409,"s":"Virus RNA embolcallats. Els coronavirus","c":"41. Virus RNA embolcallats. Els coronavirus"},"influa":{"p":415,"s":"42.1. Ortomixovirus. El virus de la grip (o influença)","c":"42. Virus RNA embolcallats helicoidals. Els orto i paramixovirus"},"influb":{"p":415,"s":"42.1. Ortomixovirus. El virus de la grip (o influença)","c":"42. Virus RNA embolcallats helicoidals. Els orto i paramixovirus"},"paraf":{"p":419,"s":"42.2. Paramixovirus","c":"42. Virus RNA embolcallats helicoidals. Els orto i paramixovirus"},"vrs":{"p":419,"s":"42.2. Paramixovirus","c":"42. Virus RNA embolcallats helicoidals. Els orto i paramixovirus"},"parot":{"p":419,"s":"42.2. Paramixovirus","c":"42. Virus RNA embolcallats helicoidals. Els orto i paramixovirus"},"xara":{"p":419,"s":"42.2. Paramixovirus","c":"42. Virus RNA embolcallats helicoidals. Els orto i paramixovirus"},"hanta":{"p":423,"s":"43.1.1. Bunyavirus no-arbovirus. Els hantavirus","c":"43. Virus RNA embolcallats helicoidals. Els bunya, arena i deltavirus"},"tosc":{"p":426,"s":"43.1.2. Bunyavirus arbovirus","c":"43. Virus RNA embolcallats helicoidals. Els bunya, arena i deltavirus"},"cchf":{"p":426,"s":"43.1.2. Bunyavirus arbovirus","c":"43. Virus RNA embolcallats helicoidals. Els bunya, arena i deltavirus"},"rvf":{"p":426,"s":"43.1.2. Bunyavirus arbovirus","c":"43. Virus RNA embolcallats helicoidals. Els bunya, arena i deltavirus"},"calif":{"p":426,"s":"43.1.2. Bunyavirus arbovirus","c":"43. Virus RNA embolcallats helicoidals. Els bunya, arena i deltavirus"},"orop":{"p":426,"s":"43.1.2. Bunyavirus arbovirus","c":"43. Virus RNA embolcallats helicoidals. Els bunya, arena i deltavirus"},"lassa":{"p":427,"s":"43.2. Arenavirus","c":"43. Virus RNA embolcallats helicoidals. Els bunya, arena i deltavirus"},"lcmv":{"p":427,"s":"43.2. Arenavirus","c":"43. Virus RNA embolcallats helicoidals. Els bunya, arena i deltavirus"},"hdv":{"p":428,"s":"43.3. Deltavirus","c":"43. Virus RNA embolcallats helicoidals. Els bunya, arena i deltavirus"},"ebola":{"p":431,"s":"44.1. Filovirus: Marburg i Ebola","c":"44. Virus RNA embolcallats helicoidals. Els filo i rabdovirus"},"marburg":{"p":431,"s":"44.1. Filovirus: Marburg i Ebola","c":"44. Virus RNA embolcallats helicoidals. Els filo i rabdovirus"},"rabia":{"p":434,"s":"44.2. Rabdovirus","c":"44. Virus RNA embolcallats helicoidals. Els filo i rabdovirus"}};
+{
+const SP=window.SP||[];
+const G={B:["Bacteris","#5ad1ff"],P:["Protozous","#8fcf5a"],H:["Helmints","#f2b24c"],F:["Fongs","#b48cf0"],V:["Virus","#ff6b81"],X:["Àcars","#e0b75a"]};
+const GO=["V","B","P","F","H","X"];
+const SRC={A:"Antroponosi",Z:"Zoonosi",S:"Sapronosi"};
+const PATX={A:"A · dany pel microorganisme",B:"B · dany si les defenses fallen",C:"C · dany per defensa dèbil o exagerada"};
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nrm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+const SVGNS="http://www.w3.org/2000/svg";
+const mk=(t,a)=>{const e=document.createElementNS(SVGNS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
+function ital(p){const n=esc(p.n);if(p.g==="V")return n;const m=n.match(/^([A-ZÀ-Ú][a-zà-ÿ·]+(?: [a-zà-ÿ·]+)?)(.*)$/);if(!m)return n;const rest=m[2]||"";if(/^ (grup|ser\.|\()/.test(rest))return `<i>${m[1]}</i>${rest}`;return `<i>${m[1]}${rest}</i>`}
+function shortName(p){if(p.g==="V")return p.n.length>26?p.n.slice(0,25)+"…":p.n;const w=p.n.split(" ");return w.length>1?w[0][0]+". "+w.slice(1).join(" "):p.n}
+const italShort=p=>p.g==="V"?esc(shortName(p)):`<i>${esc(shortName(p))}</i>`;
+// ---------- cursiva dels noms llatins dins de qualsevol text ----------
+const _NB=new Set(["grup","viridans","ser"]);
+const _GEN=[...new Set(SP.filter(p=>p.g!=="V").map(p=>p.n.split(" ")[0]))].filter(w=>/^[A-ZÀ-Ú][a-zà-ÿ·]{3,}$/.test(w));
+const _EPI=[...new Set(SP.filter(p=>p.g!=="V").flatMap(p=>p.n.split(" ").slice(1)))].filter(w=>/^[a-zà-ÿ·-]{4,}$/.test(w)&&!_NB.has(w));
+const _alt=a=>a.slice().sort((x,y)=>y.length-x.length).join("|");
+const NRX=_GEN.length&&_EPI.length?new RegExp("\\b(?:(?:"+_alt(_GEN)+")(?:\\s(?:"+_alt(_EPI)+"))?|[A-Z]\\.\\s?(?:"+_alt(_EPI)+"))(?![\\wà-ÿ·])","g"):null;
+function segs(str){const out=[];if(!NRX){return [[str,0]]}let i=0,m;NRX.lastIndex=0;
+ while((m=NRX.exec(str))){if(m.index>i)out.push([str.slice(i,m.index),0]);out.push([m[0],1]);i=m.index+m[0].length}
+ if(i<str.length)out.push([str.slice(i),0]);return out}
+const itx=s=>segs(String(s==null?"":s)).map(([t,k])=>k?`<i>${esc(t)}</i>`:esc(t)).join("");
+function svgText(parent,str,attrs){segs(String(str==null?"":str)).forEach(([t,k])=>{
+ if(k){const e=mk("tspan",attrs||{});e.style.fontStyle="italic";e.textContent=t;parent.appendChild(e)}
+ else parent.appendChild(document.createTextNode(t))})}
+// ---------- derivats ----------
+const DXR=[[/PCR|molecular|càrrega vírica|RNA del|DNA víric/i,"Biologia molecular (PCR)"],[/serolog|IgM|IgG|anticossos|ELISA|Western|aglutinaci|rK39|CrAg|marcadors serol|avidesa/i,"Serologia"],[/antigen|galactomann|β-D-glucà|NS1|GDH/i,"Detecció d'antigen"],[/cultiu|hemocultiu|coprocultiu|urocultiu|agar|MGIT|shell vial|aïllament|medi /i,"Cultiu"],[/Ziehl|auramina|àcid-alcohol/i,"Ziehl-Neelsen"],[/Giemsa/i,"Tinció de Giemsa"],[/frotis|gota gruixuda|extensió de sang|mòrules/i,"Frotis sanguini i gota gruixuda"],[/fresc|KOH|tinta xinesa|cinta de Graham|skin snip|en femta|oòcists|ous |larves|cists|microfilàries|Baermann|raspat|dermatoscòpia|solc|proglotis/i,"Examen en fresc i parasitològic"],[/biòpsia|histolog|PAS |esfèrules|cossos de Negri|immunohistoqu|citologia/i,"Histologia i biòpsia"],[/\bTC\b|\bRM\b|ecograf|imatge|làmpada/i,"Imatge"],[/\bIGRA\b|tuberculina|lepromina/,"Resposta immune cel·lular"]];
+const TXR=[[/penicil·lina|amoxicil·lina|ampicil·lina|cloxacil·lina|piperacil·lina|benzatina/i,"Penicil·lines"],
+ [/cefalosporina|cefazolina|ceftriaxona|cefotaxima|ceftazidima|cefepima|ceftarolina|cefuroxima/i,"Cefalosporines"],
+ [/carbapenem|meropenem|imipenem|ertapenem/i,"Carbapenems"],
+ [/macròlid|azitromicina|claritromicina|eritromicina/i,"Macròlids"],
+ [/tetraciclina|doxiciclina|tigeciclina|minociclina/i,"Tetraciclines"],
+ [/quinolona|ciprofloxac|levofloxac|moxifloxac/i,"Quinolones"],
+ [/aminoglicòsid|gentamicina|amikacina|estreptomicina|tobramicina/i,"Aminoglicòsids"],
+ [/vancomicina|teicoplanina|daptomicina|linezolid|glicopèptid/i,"Antibiòtics antigrampositius"],
+ [/metronidazol|clindamicina|tinidazol/i,"Antianaerobis (metronidazol i clindamicina)"],
+ [/cotrimoxazol|sulfamida|sulfadiazina|trimetoprim/i,"Sulfamides i cotrimoxazol"],
+ [/rifampicina|isoniazida|pirazinamida|etambutol|dapsona|clofazimina|bedaquilina/i,"Antimicobacterians"],
+ [/fosfomicina|nitrofurantoïna|colistina|cloramfenicol/i,"Altres antibacterians"],
+ [/azol|fluconazol|itraconazol|voriconazol|posaconazol|isavuconazol|terbinafina/i,"Antifúngics azòlics i al·lilamines"],
+ [/amfotericina|equinocandina|caspofungina|micafungina|flucitosina|nistatina/i,"Antifúngics polièntics i equinocandines"],
+ [/aciclovir|valaciclovir|ganciclovir|foscarnet|cidofovir|oseltamivir|remdesivir|antiviral|antiretroviral|interferó|sofosbuvir|tenofovir|lamivudina|ribavirina|nirmatrelvir/i,"Antivírics"],
+ [/cloroquina|artemisin|artesunat|atovaquona|primaquina|quinina|mefloquina|proguanil/i,"Antipalúdics"],
+ [/benznidazol|nifurtimox|antimonial|miltefosina|suramina|melarsoprol|eflornitina|paromomicina/i,"Antiprotozoaris sistèmics"],
+ [/albendazol|mebendazol|praziquantel|ivermectina|pamoat|dietilcarbamazina|niclosamida|triclabendazol|permetrina/i,"Antihelmíntics i escabicides"],
+ [/immunoglobulina|sèrum antit|antitoxina|immunoteràpia|anticòs monoclonal/i,"Sèrums i immunoteràpia"],
+ [/cirurgia|drenatge|desbridament|exèresi|extracció|retirada del catèter|quirúrgic/i,"Cirurgia i drenatge"],
+ [/rehidrataci|suport|simptomàtic|corticoide|repòs|antiinflamatori/i,"Suport i tractament simptomàtic"]];
+const VAC_SI={ctet:"Toxoide tetànic (hexavalent)",cdip:"Toxoide diftèric (hexavalent)",bper:"Vacuna acel·lular de la tos ferina (DTP, hexavalent)",hinf:"Vacuna conjugada anti-Hib (hexavalent)",nmen:"Vacunes antimeningocòcciques MC, MACWY, MB",spne:"Vacuna antipneumocòccica conjugada",styp:"Vacuna contra la febre tifoide (oral atenuada o inactivada)",vcho:"Vacuna oral atenuada contra el còlera (Jaume Ferran)",ypes:"Vacuna de Y. pestis inactivada amb formol",bant:"Vacuna per a personal militar i professionals de risc",mtub:"BCG, bacil de Calmette-Guérin",pfal:"Vacunes RTS,S i R21/Matrix-M",hpv:"Vacuna tetravalent o nonovalent contra els genotips d'alt risc",vvar:"Modified vaccinia Ankara (MVA)",mpox:"Modified vaccinia Ankara (MVA)",hbv:"Vacuna basada en l'HBsAg",hdv:"Prevenció amb la vacuna de l'hepatitis B",vzv:"Vacuna atenuada (varicel·la) i inactivada (zòster)",rota:"Vacuna oral; a Catalunya des del 2025",polio:"IPV de Salk (hexavalent) i OPV de Sabin",hav:"Vacuna sistemàtica a Catalunya",fgroga:"Vacuna de la febre groga, una sola dosi per a tota la vida",dengue:"Vacuna contra el dengue",rube:"Virus atenuats, dins la triple vírica",xara:"Virus atenuats, dins la triple vírica (Hilleman)",parot:"Virus atenuats, dins la triple vírica (Hilleman)",vrs:"Vacuna contra el virus respiratori sincicial",influa:"Vacuna anual amb dos subtipus de grip A",influb:"Vacuna anual amb un o dos subtipus de grip B",sars2:"Vacunes d'mRNA (Karikó, BioNTech)",cchf:"Vacuna contra el virus de Crimea-Congo",ebola:"Vacuna amb la glicoproteïna GP en un rabdovirus no replicatiu",rabia:"Vacuna de Pasteur; també terapèutica postexposició"};
+const DRUGS=/(penicil·lina|benzilpenicil·lina|amoxicil·lina|ampicil·lina|cloxacil·lina|piperacil·lina|cefazolina|ceftriaxona|cefotaxima|ceftazidima|cefepima|ceftarolina|cefuroxima|cefalosporin\w*|meropenem|imipenem|ertapenem|carbapenem\w*|azitromicina|claritromicina|eritromicina|macròlid\w*|doxiciclina|tetraciclin\w*|tigeciclina|minociclina|ciprofloxacina|levofloxacina|moxifloxacina|fluoroquinolon\w*|quinolon\w*|gentamicina|amikacina|estreptomicina|tobramicina|vancomicina|teicoplanina|daptomicina|linezolid|metronidazole?|clindamicina|cotrimoxazole?|sulfadiazina|trimetoprim|rifampicina|rifabutina|isoniazida|pirazinamida|etambutol|dapsona|clofazimina|bedaquilina|fosfomicina|nitrofurantoïna|colistina|cloramfenicol|fidaxomicina|espiramicina)/i;
+function narrowOf(p){
+ if(p.g!=="B")return "";
+ const t=p.tx||"";const m=DRUGS.exec(t);
+ let seg;
+ if(m){seg=t.slice(m.index);const c=seg.search(/[;.]/);if(c>0)seg=seg.slice(0,c)}
+ else {seg=t.split(/[;.]/)[0]}
+ seg=seg.replace(/\s*\([^)]*\)/g,"").replace(/[()]/g,"");
+ const o=seg.search(/\s+o\s+/i);if(o>0)seg=seg.slice(0,o);
+ if(!/\s+i\s+/i.test(seg)){const k=seg.indexOf(", ");if(k>0)seg=seg.slice(0,k)}
+ seg=seg.replace(/\s+\d+[-–]?\d*\s*(setmanes|mesos|dies|anys).*$/i,"")
+        .replace(/\s+(si|en|durant|per|com|segons|sovint|molt|amb drenatge)\b.*$/i,"")
+        .replace(/[,;.\s]+$/,"").trim();
+ return seg?seg[0].toUpperCase()+seg.slice(1):"";
+}
+const CYC={ind_vec:"Indirecte amb vector",ind_ing:"Indirecte per ingesta",ind_pen:"Indirecte per penetració cutània",dir_ing:"Directe per ingesta",dir_pen:"Directe per penetració cutània o mucosa"};
+const CYCOF={tbru:"ind_vec",tcru:"ind_vec",linf:"ind_vec",ldon:"ind_vec",lmaj:"ind_vec",ltro:"ind_vec",lmex:"ind_vec",pfal:"ind_vec",pviv:"ind_vec",pova:"ind_vec",pmal:"ind_vec",pkno:"ind_vec",wban:"ind_vec",bmal:"ind_vec",ovol:"ind_vec",loal:"ind_vec",
+tgon:"ind_ing",egra:"ind_ing",emul:"ind_ing",tsol:"ind_ing",tsag:"ind_ing",dlat:"ind_ing",fhep:"ind_ing",cosi:"ind_ing",oviv:"ind_ing",ofel:"ind_ing",tcan:"ind_ing",dmed:"ind_ing",tspi:"ind_ing",
+sman:"ind_pen",shae:"ind_pen",sjap:"ind_pen",
+ehis:"dir_ing",bcol:"dir_ing",glam:"dir_ing",cpar:"dir_ing",cbel:"dir_ing",ccay:"dir_ing",hnan:"dir_ing",ever:"dir_ing",ttri:"dir_ing",alum:"dir_ing",
+aduo:"dir_pen",name:"dir_pen",sste:"dir_pen",ssca:"dir_pen",nfow:"dir_pen",acan:"dir_pen",tvag:"dir_pen"};
+function immOf(p){const l=p.f.loc||"";if(p.g==="H")return "Th2 i IgE (eosinòfils i mastòcits)";if(p.g==="V")return "Anticossos neutralitzants (Th2) i limfòcits CD8";if(p.g==="F")return l.startsWith("Intra")?"Th1 (macròfags activats)":"Th17 i neutròfils";return l.startsWith("Intra")?"Th1 (macròfags activats)":"Th2 i anticossos (opsonització i complement)"}
+function parOf(p){
+ if(p.g==="V")return "Sense paret: càpsida proteica";
+ if(p.g==="F")return "Paret de quitina i glucans, membrana amb ergosterol";
+ if(p.g==="P"||p.g==="H"||p.g==="X")return "Sense paret: membrana eucariota";
+ const g=p.f.gram||"";
+ if(/micòlic|àcid-alcohol/i.test(g))return "Paret amb àcids micòlics (micobacteris i corinebacteris)";
+ if(/^Grampositiu/i.test(g))return "Peptidoglican gruixut (grampositius)";
+ if(/^Gramnegatiu/i.test(g))return "Paret fina amb membrana externa de LPS (gramnegatius)";
+ return "";
+}
+function medkOf(p){
+ const m=p.f.med||"";
+ if(/no cultiv|no es cultiva|no creix/i.test(m))return "No cultivable al laboratori";
+ if(p.g==="V")return /cel·lular|shell|cultiu/i.test(m)?"Cultiu víric (cultiu cel·lular i shell vial)":"No cultivable a la rutina (només PCR i serologia)";
+ if(p.g==="F")return "Cultiu micològic (Sabouraud i derivats)";
+ if(p.g==="P")return /NNN|medi|cultiu|agar/i.test(m)?"Cultiu de protozous (NNN i medis axènics)":"Sense cultiu: examen parasitològic";
+ if(p.g==="H"||p.g==="X")return "Sense cultiu: examen parasitològic";
+ if(/^(Rickettsia|Orientia|Anaplasma|Ehrlichia|Coxiella|Chlamydia|Chlamydophila|Tropheryma)/.test(p.n)||/cel·lular|ou embrionat|ratolí|Vero/i.test(m))return "Cultiu cel·lular (intracel·lulars obligats)";
+ if(/^(Mycoplasma|Ureaplasma)/.test(p.n))return "Cultiu bacteriològic en medis especials (SP4, A7)";
+ if(/^(Borrelia|Leptospira|Treponema)/.test(p.n))return "Cultiu bacteriològic en medis especials (BSK, EMJH)";
+ return "Cultiu bacteriològic (agar i brous)";
+}
+// ---------- fàrmac de menor espectre, per regne ----------
+const TX1=[
+// --- antibacterians ---
+[/penicil·lina benzatina/i,"Penicil·lina benzatina"],
+[/benzilpenicil·lina|penicil·lina G|penicil·lina\b/i,"Penicil·lina"],
+[/amoxicil·lina[- ]clavulànic|amoxicil·lina amb clavulànic/i,"Amoxicil·lina-clavulànic"],
+[/amoxicil·lina/i,"Amoxicil·lina"],
+[/ampicil·lina/i,"Ampicil·lina"],
+[/cloxacil·lina/i,"Cloxacil·lina"],
+[/piperacil·lina/i,"Piperacil·lina-tazobactam"],
+[/cefazolina/i,"Cefazolina"],
+[/cefuroxima/i,"Cefuroxima"],
+[/cefalosporin\w* de 3a|cefalosporines de tercera/i,"Ceftriaxona o cefotaxima"],
+[/ceftriaxona|cefotaxima/i,"Ceftriaxona o cefotaxima"],
+[/cefepim\w*/i,"Cefepima"],
+[/ceftazidima|ceftolozà|ceftarolina|cefalosporin/i,"Cefalosporines antipseudomònes"],
+[/meropenem|imipenem|ertapenem|carbapenem/i,"Carbapenems"],
+[/azitromicina/i,"Azitromicina"],
+[/claritromicina/i,"Claritromicina"],
+[/eritromicina|macròlid/i,"Eritromicina o macròlids"],
+[/doxiciclina/i,"Doxiciclina"],
+[/tetraciclin|tigeciclina|minociclina/i,"Tetraciclines"],
+[/ciprofloxacina/i,"Ciprofloxacina"],
+[/levofloxacina|moxifloxacina|fluoroquinolon|quinolon/i,"Quinolones respiratòries"],
+[/gentamicina/i,"Gentamicina"],
+[/amikacina|tobramicina/i,"Amikacina o tobramicina"],
+[/estreptomicina/i,"Estreptomicina"],
+[/vancomicina|teicoplanina/i,"Vancomicina"],
+[/daptomicina|linezolid/i,"Daptomicina o linezolid"],
+[/metronidazole?/i,"Metronidazole"],
+[/clindamicina/i,"Clindamicina"],
+[/cotrimoxazole?|trimetoprim/i,"Cotrimoxazole"],
+[/isoniazida|pauta antituberculosa|rifampicina, isoniazida|HRZE/i,"Pauta antituberculosa (HRZE)"],
+[/dapsona|clofazimina/i,"Dapsona i clofazimina (lepra)"],
+[/rifampicina|rifabutina|bedaquilina/i,"Rifampicina i derivats"],
+[/fosfomicina/i,"Fosfomicina"],
+[/nitrofurantoïna/i,"Nitrofurantoïna"],
+[/colistina/i,"Colistina"],
+[/cloramfenicol/i,"Cloramfenicol"],
+[/fidaxomicina/i,"Fidaxomicina"],
+[/espiramicina/i,"Espiramicina"],
+[/sulfadiazina|pirimetamina/i,"Pirimetamina i sulfadiazina"],
+// --- antifúngics ---
+[/fluconazole/i,"Fluconazole"],
+[/itraconazole/i,"Itraconazole"],
+[/voriconazole/i,"Voriconazole"],
+[/isavuconazole|posaconazole/i,"Isavuconazole o posaconazole"],
+[/ketoconazole|azoles tòpics|sulfur de seleni/i,"Azoles tòpics"],
+[/terbinafina/i,"Terbinafina"],
+[/griseofulvina/i,"Griseofulvina"],
+[/equinocandin|caspofungina|micafungina/i,"Equinocandines"],
+[/amfotericina/i,"Amfotericina B"],
+[/flucitosina/i,"Flucitosina"],
+[/fumagil·lina/i,"Fumagil·lina"],
+// --- antiparasitaris ---
+[/tinidazole/i,"Tinidazole"],
+[/paromomicina/i,"Paromomicina"],
+[/nitazoxanida/i,"Nitazoxanida"],
+[/artesunat|\bACT\b/i,"Artesunat i ACT"],
+[/cloroquina/i,"Cloroquina"],
+[/primaquina/i,"Primaquina"],
+[/miltefosina/i,"Miltefosina"],
+[/antimonial/i,"Antimonials pentavalents"],
+[/benznidazole|nifurtimox/i,"Benznidazole o nifurtimox"],
+[/fexinidazole|suramina|melarsoprol|eflornitina/i,"Fexinidazole i tripanocides"],
+[/albendazole/i,"Albendazole"],
+[/mebendazole/i,"Mebendazole"],
+[/praziquantel/i,"Praziquantel"],
+[/niclosamida/i,"Niclosamida"],
+[/triclabendazole/i,"Triclabendazole"],
+[/ivermectina/i,"Ivermectina"],
+[/dietilcarbamazina/i,"Dietilcarbamazina"],
+[/permetrina|iodur potàssic/i,"Tractament tòpic (permetrina)"],
+[/biguanid|clorhexidina/i,"Biguanides i clorhexidina tòpiques"],
+// --- antivírics ---
+[/aciclovir|valaciclovir/i,"Aciclovir o valaciclovir"],
+[/ganciclovir|valganciclovir/i,"Ganciclovir o valganciclovir"],
+[/foscarnet/i,"Foscarnet"],
+[/cidofovir/i,"Cidofovir"],
+[/tecovirimat/i,"Tecovirimat"],
+[/tenofovir|entecavir/i,"Tenofovir o entecavir"],
+[/sofosbuvir|antivírics d'acció directa|velpatasvir|AAD/i,"Antivírics d'acció directa"],
+[/ribavirina/i,"Ribavirina"],
+[/oseltamivir|zanamivir/i,"Oseltamivir"],
+[/remdesivir|nirmatrelvir|paxlovid/i,"Remdesivir o nirmatrelvir"],
+[/TARGA|antiretroviral/i,"Antiretrovirals (TARGA)"],
+[/interferó/i,"Interferó"],
+[/immunoglobulin|sèrum antit|antitoxina|anticòs monoclonal|monoclonal/i,"Immunoglobulines i anticossos"],
+[/crioteràpia|imiquimod|conització|curetatge|cirurgia|exèresi|drenatge|extracció|quirúrgic|PAIR/i,"Cirurgia i tractament local"],
+[/restaurar la immunitat|reduir la immunosupressió|quimioteràpia/i,"Restaurar la immunitat"],
+[/rehidrataci|simptomàtic|suport|corticoide|repòs/i,"Suport i tractament simptomàtic"]
+];
+const TXB_SKIP=new Set(["Cirurgia i tractament local","Suport i tractament simptomàtic","Restaurar la immunitat"]);
+const TXB_MERGE={"Amoxicil·lina":"Amoxicil·lina i ampicil·lina","Ampicil·lina":"Amoxicil·lina i ampicil·lina","Cloxacil·lina":"Cloxacil·lina i cefazolina","Cefazolina":"Cloxacil·lina i cefazolina","Carbapenems":"Cefepima"};
+const TXB_SET={spne:["Penicil·lina"]};
+const TXB_ADD={abau:["Cefepima"],mmor:["Cefepima"],pret:["Cefepima"],citr:["Cefepima"],ecloa:["Cefepima"],smar:["Cefepima"],
+ ecol:["Amoxicil·lina i ampicil·lina","Amoxicil·lina-clavulànic"],kpne:["Amoxicil·lina i ampicil·lina"],spyo:["Cloxacil·lina i cefazolina","Clindamicina"],
+ paer:["Amikacina o tobramicina","Piperacil·lina-tazobactam"],ctet:["Immunoglobulines i anticossos"],cbot:["Immunoglobulines i anticossos"]};
+function txbOf(p){
+ if(TXB_SET[p.id])return TXB_SET[p.id].slice();
+ const t=p.tx||"";const out=[];
+ TX1.forEach(([re,n])=>{if(TXB_SKIP.has(n))return;const m=re.exec(t);if(!m)return;
+  const g=TXB_MERGE[n]!==undefined?TXB_MERGE[n]:n;if(g&&!out.some(o=>o.g===g))out.push({g,i:m.index})});
+ out.sort((a,b)=>a.i-b.i);
+ const base=out.length?[out[0].g]:[];
+ (TXB_ADD[p.id]||[]).forEach(g=>{if(!base.includes(g))base.push(g)});
+ return base}
+function firstDrug(t){t=t||"";let best=null;TX1.forEach(([re,n])=>{const m=re.exec(t);if(m&&(!best||m.index<best.i||(m.index===best.i&&m[0].length>best.l)))best={i:m.index,l:m[0].length,n}});return best?best.n:"Suport i tractament simptomàtic"}
+const ARBO=new Set(["dengue","fgroga","zika","wnv","stlouis","chik","eeq","tosc","cchf","rvf","calif","orop"]);
+const TXV_ADD={vrs:["Ribavirina"]};
+const TXK={B:"txb",F:"txfu",P:"txpa",H:"txpa",X:"txpa",V:"txvi"};
+SP.forEach(p=>{
+ p.cl=p.cl.split("|");
+ p.f.imm=immOf(p);
+ p.f.medk=medkOf(p);
+ const pr=p.f.par||parOf(p);if(pr)p.f.par=pr;else delete p.f.par;
+ const dxs=(p.dx||"").replace(/frotis (vaginal|faringi|cutani|uretral)\w*/gi,"mostra").replace(/orina o frotis/gi,"orina o exsudat").replace(/frotis o biòpsia de la lesió/gi,"mostra o biòpsia de la lesió").replace(/frotis de la vora de la úlcera/gi,"mostra de la vora de la úlcera");
+ const d=[];DXR.forEach(([re,n])=>{if(re.test(dxs)&&!d.includes(n))d.push(n)});
+ if(p.g==="V")p.dxt=d.filter(n=>n!=="Frotis sanguini i gota gruixuda");else p.dxt=d;
+ const t=[];TXR.forEach(([re,n])=>{if(re.test(p.tx||"")&&!t.includes(n))t.push(n)});p.txf=t.length?t:["Suport i tractament simptomàtic"];
+ p.vec=p.vec||[];p.syn=p.syn||[];
+ if(p.g==="V"||p.id==="sste")p.syn=p.syn.filter(x=>x!=="Sèpsia");
+ if(ARBO.has(p.id)&&!p.syn.includes("Arbovirosi"))p.syn.unshift("Arbovirosi");
+ p.ref=(window.REF||{})[p.id]||null;
+ p.tx1=narrowOf(p);
+ p.txn=firstDrug(p.tx);p.txk=TXK[p.g];
+ if(p.g==="B")p.txbL=txbOf(p);
+ if(p.g==="V"){p.txvL=[p.txn];(TXV_ADD[p.id]||[]).forEach(g=>{if(!p.txvL.includes(g))p.txvL.push(g)})}
+ if(p.f.cyc){p.cycd=p.f.cyc;const c=CYCOF[p.id];p.f.cyc=c?CYC[c]:undefined;if(!p.f.cyc)delete p.f.cyc}
+ if(p.g==="B"&&!p.f.gram)p.f.gram="Sense paret de peptidoglican (no es tenyeix)";
+ p.f.cl1=p.cl[0];
+ p.f.cl2=p.cl[1]||p.cl[0];
+ p.f.clz=p.cl[p.cl.length-1];
+ if(p.g==="B"){
+  const a=/^Anaerobi$/i.test(p.f.o2||"")?"Anaerobi estricte":(p.f.o2?"Aerotolerant":"");
+  if(a){p.f.tol=a;if(p.f.gram)p.f.gramtol=p.f.gram+" · "+a}
+ }
+ if(VAC_SI[p.id]){p.f.vac="Amb vacuna";p.vacx=VAC_SI[p.id]}
+ if(p.ref&&p.ref.c)p.f.chap=p.ref.c;
+});
+const PRANK={"No apicomplexos":0,"Apicomplexos":1,"Platihelmints":2,"Nematodes":3,"Artròpodes":4};
+const TXPAORD=new Map();
+SP.forEach((p,i)=>{if(!"PHX".includes(p.g))return;const r=PRANK[p.cl[0]]??5,cur=TXPAORD.get(p.txn);
+ if(!cur||r<cur[0]||(r===cur[0]&&i<cur[1]))TXPAORD.set(p.txn,[r,i])});
+// ---------- facetes ----------
+const FAC={
+ grp:["Regne de paràsits","#eaf0f4"],cl1:["Gran grup evolutiu","#cfe0ea"],cl2:["Grup taxonòmic","#b6cddb"],clz:["Ordre o família","#9db9c9"],chap:["Capítol del llibre","#d8c9a8"],
+ src:["Font (S, Z, A)","#ffb44d"],pat:["Tipus de patogènia (A, B, C)","#ff7a4d"],loc:["Intra o extracel·lular","#ff9fb0"],imm:["Resposta immunitària adaptativa","#ff5c8a"],
+ syn:["Gran síndrome clínica","#ff4d6d"],dxt:["Tècnica de diagnosi","#9fd0ff"],
+ txb:["Antibiòtic de menor espectre","#5ad1ff"],txfu:["Antifúngic d'elecció","#b48cf0"],txpa:["Antiparasitari d'elecció","#8fcf5a"],txvi:["Tractament antivíric","#ff6b81"],
+ mic:["Microbiota habitual","#5ad1ff"],gram:["Gram","#5ad1ff"],par:["Capa de peptidoglicà","#7fd4ff"],o2:["Tolerància a l'oxigen","#3fd0b8"],tol:["Anaerobi o aerotolerant","#35b8a4"],gramtol:["Gram i tolerància a l'oxigen","#56c8e8"],mob:["Mobilitat","#7fd4ff"],form:["Forma","#4fb0e8"],
+ medk:["Tipus de cultiu","#9fb1c2"],med:["Medi de cultiu","#c3d0db"],
+ bal:["Classificació de Baltimore","#ff6b81"],env:["Nu o embolcallat","#ff9f6b"],cap:["Càpsida","#e0b75a"],
+ morf:["Morfologia fúngica","#b48cf0"],
+ cyc:["Tipus de cicle","#8fcf5a"],hab:["Hàbitat al cos","#a7d977"],
+ vec:["Vector","#f2b24c"],vac:["Vacuna","#8fe3a0"]};
+const FK=Object.keys(FAC);
+const valsOf=(p,k)=>{if(k==="grp")return[G[p.g][0]];if(k==="vec")return p.vec;if(k==="syn")return p.syn;if(k==="dxt")return p.dxt;if(k==="txb")return p.g==="B"?(p.txbL||[]):[];
+ if(k==="txvi")return p.g==="V"?(p.txvL||[]):[];
+ if(k==="txfu"||k==="txpa")return k===p.txk?[p.txn]:[];const v=p.f[k];if(!v)return[];if(k==="src"||k==="pat")return String(v).split(",").map(s=>s.trim());return[String(v)]};
+const label=(k,v)=>k==="src"?(SRC[v]||v):k==="pat"?(PATX[v]||v):v;
+const IDX={};FK.forEach(k=>{const m=new Map();SP.forEach(p=>valsOf(p,k).forEach(v=>{if(!m.has(v))m.set(v,[]);m.get(v).push(p.id)}));IDX[k]=m});
+const byId=new Map(SP.map(p=>[p.id,p]));
+// ---------- estat ----------
+const onG=new Set(GO);
+let KEY="grp",FOCUS=null,sel=null,q="",view=1,hov=null;
+const match=p=>!q||nrm(p.n+" "+(p.ref?p.ref.c+" "+p.ref.s+" pagina "+p.ref.p+" p. "+p.ref.p:"")+" "+p.cl.join(" ")+" "+p.syn.join(" ")+" "+p.vec.join(" ")+" "+p.dxt.join(" ")+" "+p.txf.join(" ")+" "+Object.values(p.f).join(" ")+" "+p.tx+" "+p.dx+" "+p.inc).includes(q);
+const vis=p=>onG.has(p.g)&&match(p);
+const col=p=>G[p.g][1];
+const $=id=>document.getElementById(id);
+const keyCol=()=>KEY==="grp"?"#8fa6b8":FAC[KEY][1];
+$("sub").textContent=`${SP.length} espècies i grups del llibre. Tria per quina característica vols que s'agrupin en constel·lacions i toca un punt per obrir-ne la fitxa.`;
+$("gk").innerHTML=GO.map(g=>`<button data-g="${g}" aria-pressed="true"><i style="color:${G[g][1]};background:radial-gradient(circle at 35% 35%,#fff 0,${G[g][1]} 45%)"></i>${esc(G[g][0])} <small>${SP.filter(p=>p.g===g).length}</small></button>`).join("");
+const SECS=[["General",["grp","cl1","cl2","chap","src","pat","loc","imm","mic","syn","dxt","vac","vec","par","medk","med"]],
+ ["Bacteris",["gram","o2","tol","gramtol","mob","form","txb"]],
+ ["Protozous i helmints",["cyc","hab","txpa"]],
+ ["Fongs",["morf","txfu"]],
+ ["Virus",["bal","env","cap","txvi"]]];
+const chipHTML=k=>`<button class="chip" data-k="${k}" aria-pressed="${k===KEY}"><b style="border-color:${FAC[k][1]};background:${k===KEY?FAC[k][1]:"transparent"}"></b>${esc(FAC[k][0])} <small>${IDX[k]?IDX[k].size:0}</small></button>`;
+const secHTML=([t,ks])=>{const kk=ks.filter(k=>FAC[k]&&IDX[k]&&IDX[k].size);
+ return kk.length?`<span class="sec"><span class="kl">${esc(t)}</span>${kk.map(chipHTML).join("")}</span>`:""};
+$("leg").innerHTML=`<div class="row">${secHTML(SECS[0])}</div><div class="row">${SECS.slice(1).map(secHTML).join("")}</div>`;
+// ---------- tooltip ----------
+const tip=$("tip"),stage=$("stage");
+function showTip(ev,p){const r=stage.getBoundingClientRect();tip.innerHTML=`<b>${ital(p)}</b>${esc(G[p.g][0])} · ${itx(p.cl[p.cl.length-1])}<br>${esc(label("src",(p.f.src||"").split(",")[0]))} · patogènia ${esc(p.f.pat||"—")} · ${esc(p.f.loc||"")}`;tip.style.display="block";let x=ev.clientX-r.left+14,y=ev.clientY-r.top+14;if(x>r.width-290)x-=300;if(y>r.height-130)y-=140;tip.style.left=x+"px";tip.style.top=y+"px"}
+const hideTip=()=>{tip.style.display="none"};
+// ================= CONSTEL·LACIONS =================
+const net=$("net");
+const defs=mk("defs");net.appendChild(defs);
+GO.forEach(g=>{const rg=mk("radialGradient",{id:"gr"+g});rg.appendChild(mk("stop",{offset:"0%","stop-color":"#fff","stop-opacity":".9"}));rg.appendChild(mk("stop",{offset:"35%","stop-color":G[g][1]}));rg.appendChild(mk("stop",{offset:"100%","stop-color":G[g][1],"stop-opacity":".85"}));defs.appendChild(rg)});
+const gz=mk("g"),gc=mk("g"),gh=mk("g"),gl=mk("g"),gn=mk("g"),gt=mk("g");
+[gc,gh,gl,gn,gt].forEach(x=>gz.appendChild(x));gh.style.pointerEvents="none";gl.style.pointerEvents="none";net.appendChild(gz);
+let W=1000,H=680,TR={k:1,x:0,y:0};
+const applyTr=()=>{gz.setAttribute("transform",`translate(${TR.x},${TR.y}) scale(${TR.k})`);gt.setAttribute("font-size",(11/Math.sqrt(TR.k)).toFixed(2))};
+const rad=n=>4.5+Math.sqrt(n.sp.syn.length+1)*2.2;
+let CELL=200,NODES=[],CL=[],LINKS=[],els=[],lels=[],tels=[],alpha=0,raf=0,pinned=null,needFit=true;
+const BALORD=new Map("Classe I (dsDNA)|Classe II (ssDNA)|Classe III (dsRNA)|Classe IV (ssRNA+)|Classe V (ssRNA−)|Classe VI (ssRNA-RT)|Classe VII (dsDNA-RT)".split("|").map((n,i)=>[n,i]));
+const TXFUORD=new Map("Griseofulvina|Amfotericina B|Flucitosina|Azoles tòpics|Fluconazole|Voriconazole|Itraconazole|Isavuconazole o posaconazole|Terbinafina|Equinocandines|Cotrimoxazole|Albendazole|Fumagil·lina".split("|").map((n,i)=>[n,i]));
+const MORFORD=new Map("Unicel·lular intracel·lular|Unicel·lular (trofozoït i cist)|Llevat|Llevat capsulat|Llevat amb pseudohifes|Llevat lipòfil|Filamentós no septat|Filamentós septat|Filamentós septat (dermatòfit)|Dimorf".split("|").map((n,i)=>[n,i]));
+const TXBORD=new Map("Penicil·lina|Penicil·lina benzatina|Amoxicil·lina i ampicil·lina|Amoxicil·lina-clavulànic|Piperacil·lina-tazobactam|Cloxacil·lina i cefazolina|Cefuroxima|Ceftriaxona o cefotaxima|Cefalosporines antipseudomònes|Cefepima|Vancomicina|Fosfomicina|Pauta antituberculosa (HRZE)|Daptomicina o linezolid|Colistina|Doxiciclina|Tetraciclines|Gentamicina|Amikacina o tobramicina|Estreptomicina|Azitromicina|Claritromicina|Eritromicina o macròlids|Espiramicina|Clindamicina|Cloramfenicol|Ciprofloxacina|Quinolones respiratòries|Metronidazole|Rifampicina i derivats|Fidaxomicina|Cotrimoxazole|Pirimetamina i sulfadiazina|Dapsona i clofazimina (lepra)|Immunoglobulines i anticossos".split("|").map((n,i)=>[n,i]));
+const SUBKEY={cl2:"clz"};
+let SUBK=null;
+const subVal=p=>SUBK?(p.f[SUBK]||G[p.g][0]):G[p.g][0];
+function clusters(){
+ const m=new Map();
+ NODES.forEach(n=>{if(!m.has(n.v))m.set(n.v,[]);m.get(n.v).push(n)});
+ const ORD={grp:1,cl1:1,cl2:1,clz:1,chap:1};
+ let arr=[...m.entries()];
+ if(FOCUS!=null){
+  if(SUBK){const ix=new Map();SP.forEach((p,i)=>{const v=p.f[SUBK];if(v!=null&&!ix.has(v))ix.set(v,i)});
+   arr.sort((a,b)=>(ix.get(a[0])??1e9)-(ix.get(b[0])??1e9))}
+  else arr.sort((a,b)=>GO.findIndex(g=>G[g][0]===a[0])-GO.findIndex(g=>G[g][0]===b[0]))}
+ else if(ORD[KEY]){
+  const ix=new Map();SP.forEach((p,i)=>valsOf(p,KEY).forEach(v=>{if(!ix.has(v))ix.set(v,i)}));
+  const kg=e=>{const c={};e[1].forEach(n=>c[n.sp.g]=(c[n.sp.g]||0)+1);
+   let best=e[1][0].sp.g;for(const g in c)if(c[g]>c[best])best=g;return GO.indexOf(best)};
+  if(KEY==="chap")arr.sort((a,b)=>(parseInt(a[0])||99)-(parseInt(b[0])||99));
+  else arr=arr.map(e=>[e,kg(e),ix.get(e[0])??1e9])
+         .sort((a,b)=>a[1]-b[1]||a[2]-b[2]).map(x=>x[0]);
+ }else if(KEY==="bal"){arr.sort((a,b)=>(BALORD.get(a[0])??99)-(BALORD.get(b[0])??99))}
+ else if(KEY==="txfu"){arr.sort((a,b)=>(TXFUORD.get(a[0])??99)-(TXFUORD.get(b[0])??99))}
+ else if(KEY==="morf"){arr.sort((a,b)=>(MORFORD.get(a[0])??99)-(MORFORD.get(b[0])??99))}
+ else if(KEY==="txpa"){arr.sort((a,b)=>{const x=TXPAORD.get(a[0])||[9,9e9],y=TXPAORD.get(b[0])||[9,9e9];return x[0]-y[0]||x[1]-y[1]})}
+ else if(KEY==="txb"){arr.sort((a,b)=>(TXBORD.get(a[0])??99)-(TXBORD.get(b[0])??99))}
+ else arr.sort((a,b)=>b[1].length-a[1].length);
+ const cols=Math.max(1,Math.ceil(Math.sqrt(arr.length*1.7)));
+ const maxc=arr.reduce((x,e)=>Math.max(x,e[1].length),1);
+ const cell=(FOCUS!=null?1.35:1)*2*(52+12*Math.sqrt(maxc));CELL=cell;
+ CL=arr.map(([v,ps],i)=>{const c={v,ps,x:(i%cols+.5)*cell,y:((i/cols|0)+.5)*cell,r:18+11*Math.sqrt(ps.length)};ps.forEach(n=>n.c0=c);return c});
+ if(FOCUS!=null)gridLayout();
+}
+function gridLayout(){
+ const CW=176,RH=25,GAP=54,MAXR=26;
+ CL.forEach(c=>{
+  const n=c.ps.length,cols=Math.max(1,Math.ceil(n/MAXR)),rows=Math.ceil(n/cols);
+  c.cols=cols;c.rows=rows;c.w=cols*CW;c.h=rows*RH+44;
+ });
+ const totalW=CL.reduce((a,c)=>a+c.w,0)+GAP*(CL.length-1);
+ let x=-totalW/2;
+ CL.forEach(c=>{
+  c.x=x+c.w/2;c.y=0;x+=c.w+GAP;
+  c.ps.forEach((nd,i)=>{const r=Math.floor(i/c.cols),cc=i%c.cols;
+   nd.x=c.x+(cc-(c.cols-1)/2)*CW-CW*0.28;
+   nd.y=c.y+22+(r-(c.rows-1)/2)*RH;nd.vx=0;nd.vy=0});
+  c.lx=c.x;c.ly=c.y-c.h/2+6;c.r=Math.max(c.w,c.h)/2;
+ });
+}
+const cx=n=>n.c0?n.c0.x:W/2,cy=n=>n.c0?n.c0.y:H/2;
+function fit(){if(!NODES.length)return;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;NODES.forEach(n=>{x0=Math.min(x0,n.x);x1=Math.max(x1,n.x);y0=Math.min(y0,n.y);y1=Math.max(y1,n.y)});const pad=70,k=Math.max(.18,Math.min(FOCUS!=null?2.6:2,Math.min(W/(x1-x0+pad*2),H/(y1-y0+pad*2))));TR.k=k;TR.x=W/2-k*(x0+x1)/2;TR.y=H/2-k*(y0+y1)/2;applyTr()}
+function drawNet(){
+ needFit=true;
+ NODES=[];
+ SP.filter(vis).forEach(sp=>{
+  if(KEY==="grp"){NODES.push({sp,v:G[sp.g][0]});return}
+  valsOf(sp,KEY).forEach(v=>NODES.push({sp,v}));
+ });
+ SUBK=FOCUS!=null?(SUBKEY[KEY]||null):null;
+ if(FOCUS!=null){NODES=NODES.filter(n=>n.v===FOCUS);NODES.forEach(n=>n.v=subVal(n.sp))}
+ if(!NODES.length){FOCUS=null;NODES=[];SP.filter(vis).forEach(sp=>{if(KEY==="grp"){NODES.push({sp,v:G[sp.g][0]});return}valsOf(sp,KEY).forEach(v=>NODES.push({sp,v}))})}
+ clusters();
+ if(FOCUS==null)NODES.forEach(n=>{const a=Math.random()*6.283,d=Math.random()*n.c0.r;n.x=n.c0.x+Math.cos(a)*d;n.y=n.c0.y+Math.sin(a)*d;n.vx=0;n.vy=0});
+ gc.textContent="";
+ if(FOCUS==null)CL.forEach(c=>{const r=mk("rect",{x:(c.x-CELL/2).toFixed(1),y:(c.y-CELL/2).toFixed(1),width:CELL.toFixed(1),height:CELL.toFixed(1),fill:"transparent",rx:18});r.dataset.cv=c.v;r.style.cursor="zoom-in";gc.appendChild(r)});
+ LINKS=[];
+ if(FOCUS==null)CL.forEach(c=>{const ps=c.ps;if(ps.length<2)return;for(let i=0;i<ps.length;i++)LINKS.push({a:ps[i],b:ps[(i+1)%ps.length]})});
+ const lc=keyCol();
+ gl.textContent="";lels=LINKS.map(()=>{const e=mk("path",{fill:"none",stroke:lc,"stroke-width":1,"stroke-linecap":"round",opacity:.22});gl.appendChild(e);return e});
+ gn.textContent="";gt.textContent="";els=[];tels=[];
+ NODES.forEach(n=>{
+  const p=n.sp;
+  const c=mk("circle",{r:rad(n),fill:`url(#gr${p.g})`});c.style.cursor="pointer";
+  c.addEventListener("mouseenter",ev=>{showTip(ev,p);if(sel==null){hov=p.id;style()}});
+  c.addEventListener("mousemove",ev=>showTip(ev,p));
+  c.addEventListener("mouseleave",()=>{hideTip();if(sel==null){hov=null;style()}});
+  gn.appendChild(c);els.push(c);
+  const t=mk("text",{class:"lbl"});t.style.fontStyle=p.g==="V"?"normal":"italic";t.textContent=shortName(p);gt.appendChild(t);tels.push(t);
+ });
+ style();render();fit();if(FOCUS==null)kick();else{needFit=false;fit()}
+}
+function kick(){if(FOCUS!=null){render();fit();return}alpha=1;if(!raf)raf=requestAnimationFrame(tick)}
+function tick(){
+ if(FOCUS!=null){raf=0;render();return}
+ const cell=90,grid=new Map();
+ NODES.forEach(n=>{const key=((n.x/cell)|0)+":"+((n.y/cell)|0);if(!grid.has(key))grid.set(key,[]);grid.get(key).push(n)});
+ NODES.forEach(p=>{
+  const gx=(p.x/cell)|0,gy=(p.y/cell)|0;
+  for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const b=grid.get((gx+i)+":"+(gy+j));if(!b)continue;
+   for(const o of b){if(o===p)continue;let dx=p.x-o.x,dy=p.y-o.y,d2=dx*dx+dy*dy;if(d2<1){dx=Math.random()-.5;dy=Math.random()-.5;d2=1}
+    if(d2>cell*cell)continue;const d=Math.sqrt(d2),f=(o.c0===p.c0?520:1400)/d2;p.vx+=dx/d*f*alpha;p.vy+=dy/d*f*alpha;
+    const mind=rad(p)+rad(o)+5;if(d<mind){const push=(mind-d)*.5;p.vx+=dx/d*push;p.vy+=dy/d*push}}}
+ });
+ for(const l of LINKS){const dx=l.b.x-l.a.x,dy=l.b.y-l.a.y,d=Math.hypot(dx,dy)||1,f=(d-46)*.02*alpha;
+  l.a.vx+=dx/d*f;l.a.vy+=dy/d*f;l.b.vx-=dx/d*f;l.b.vy-=dy/d*f}
+ NODES.forEach(p=>{p.vx+=(cx(p)-p.x)*.035*alpha;p.vy+=(cy(p)-p.y)*.035*alpha;
+  if(p===pinned){p.vx=p.vy=0;return}
+  p.vx*=.78;p.vy*=.78;p.x+=Math.max(-18,Math.min(18,p.vx));p.y+=Math.max(-18,Math.min(18,p.vy))});
+ render();
+ alpha*=.985;
+ if(alpha>.02&&view===1)raf=requestAnimationFrame(tick);else{raf=0;if(view===1){render(true);if(needFit){needFit=false;fit()}}}
+}
+function render(){
+ LINKS.forEach((l,i)=>{const dr=Math.hypot(l.b.x-l.a.x,l.b.y-l.a.y)*1.7;lels[i].setAttribute("d",`M${l.a.x.toFixed(1)},${l.a.y.toFixed(1)}A${dr.toFixed(1)},${dr.toFixed(1)} 0 0,1 ${l.b.x.toFixed(1)},${l.b.y.toFixed(1)}`)});
+ NODES.forEach((n,i)=>{const c=els[i];c.setAttribute("cx",n.x.toFixed(1));c.setAttribute("cy",n.y.toFixed(1));
+  const t=tels[i];t.setAttribute("x",(n.x+rad(n)+3).toFixed(1));t.setAttribute("y",(n.y+4).toFixed(1))});
+ hulls();
+}
+function hull(pts){if(pts.length<3)return pts;pts=pts.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cross=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);const lo=[],up=[];
+ for(const p of pts){while(lo.length>1&&cross(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
+ for(let i=pts.length-1;i>=0;i--){const p=pts[i];while(up.length>1&&cross(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}
+ lo.pop();up.pop();return lo.concat(up)}
+function wrap(txt,max){const w=txt.split(" "),out=[];let l="";
+ w.forEach(x=>{if(!l){l=x}else if((l+" "+x).length<=max){l+=" "+x}else{out.push(l);l=x}});
+ if(l)out.push(l);
+ while(out.length>3){out[2]=out[2]+" "+out[3];out.splice(3,1)}
+ return out}
+function hulls(){
+ gh.textContent="";
+ const kc=keyCol();
+ CL.forEach(c=>{
+  const ps=c.ps;if(!ps.length)return;
+  const hc=(KEY==="grp"||FOCUS!=null)?(G[ps[0].sp.g]||[,kc])[1]:kc;
+  if(ps.length<3){let sx=0,sy=0;ps.forEach(n=>{sx+=n.x;sy+=n.y});
+   const hc2=mk("circle",{cx:(sx/ps.length).toFixed(1),cy:(sy/ps.length).toFixed(1),r:34,fill:hc,"fill-opacity":".05",stroke:hc,"stroke-opacity":".2"});hc2.dataset.cv=c.v;hc2.style.cursor="zoom-in";gh.appendChild(hc2)}
+  else{
+   const pts=[];ps.forEach(n=>{const r=rad(n)+18;for(let a=0;a<6;a++)pts.push([n.x+r*Math.cos(a*Math.PI/3),n.y+r*Math.sin(a*Math.PI/3)])});
+   const h=hull(pts);
+   if(h.length>=3){
+    let d="";for(let i=0;i<h.length;i++){const a=h[i],b=h[(i+1)%h.length],m=[(a[0]+b[0])/2,(a[1]+b[1])/2];d+=(i?"":`M${m[0].toFixed(1)},${m[1].toFixed(1)}`);const cc=h[(i+1)%h.length],m2=[(cc[0]+h[(i+2)%h.length][0])/2,(cc[1]+h[(i+2)%h.length][1])/2];d+=`Q${cc[0].toFixed(1)},${cc[1].toFixed(1)} ${m2[0].toFixed(1)},${m2[1].toFixed(1)}`}
+    d+="Z";
+    const hp=mk("path",{d,fill:hc,"fill-opacity":".06",stroke:hc,"stroke-opacity":".22"});hp.dataset.cv=c.v;hp.style.cursor="zoom-in";gh.appendChild(hp);
+   }
+  }
+  // etiqueta sempre a dalt de la cel·la, en diverses línies
+  const lines=wrap(label(KEY,c.v),Math.max(14,Math.round((c.w||CELL)/14)));
+  const top=(c.ly!=null)?c.ly:(c.y-CELL/2+16);
+  const t=mk("text",{class:"hl",fill:hc,x:c.x.toFixed(1),y:top.toFixed(1),"text-anchor":"middle"});t.dataset.cv=c.v;t.style.cursor="zoom-in";
+  lines.forEach((ln,i)=>{const ts=mk("tspan",{x:c.x.toFixed(1),dy:i?"1.15em":"0"});svgText(ts,ln);t.appendChild(ts)});
+  const cn=mk("tspan",{x:c.x.toFixed(1),dy:"1.2em",class:"hn"});cn.textContent=ps.length+(ps.length===1?" espècie":" espècies");t.appendChild(cn);
+  gh.appendChild(t);
+ });
+ gh.setAttribute("opacity",(sel??hov)!=null?.3:1);
+}
+function style(){
+ const f=sel??hov;
+ const fcl=f==null?null:new Set(NODES.filter(n=>n.sp.id===f).map(n=>n.c0));
+ const big=n=>FOCUS!=null||NODES.length<70||n.sp.syn.length>=5;
+ NODES.forEach((n,i)=>{const c=els[i];if(!c)return;
+  const on=!fcl||fcl.has(n.c0);
+  c.setAttribute("opacity",on?1:.1);
+  c.setAttribute("stroke",n.sp.id===f?"#fff":"none");c.setAttribute("stroke-width",2);
+  const t=tels[i];t.style.display=(fcl?on:big(n)||(q&&match(n.sp)))?"":"none";t.setAttribute("font-weight",n.sp.id===f?700:500)});
+ LINKS.forEach((l,i)=>lels[i].setAttribute("opacity",!fcl?.22:(fcl.has(l.a.c0)?.85:.03)));
+ if(gh.firstChild)gh.setAttribute("opacity",fcl?.3:1);
+}
+// zoom i panoràmica
+net.addEventListener("wheel",ev=>{ev.preventDefault();const r=net.getBoundingClientRect(),mx=ev.clientX-r.left,my=ev.clientY-r.top;
+ const k=Math.max(.18,Math.min(6,TR.k*(ev.deltaY<0?1.12:.9)));TR.x=mx-(mx-TR.x)*k/TR.k;TR.y=my-(my-TR.y)*k/TR.k;TR.k=k;applyTr()},{passive:false});
+let pan=null;
+net.addEventListener("pointerdown",ev=>{const t=ev.target;
+ if(t.dataset&&t.dataset.cv!=null&&FOCUS==null){pan={cv:t.dataset.cv,x:ev.clientX,y:ev.clientY,moved:0};net.setPointerCapture(ev.pointerId);return}
+ let k=els.indexOf(t);if(k<0)k=tels.indexOf(t);
+ const n=k>=0?NODES[k]:null;
+ if(n){pinned=n;pan={node:n,x:ev.clientX,y:ev.clientY,moved:0};net.setPointerCapture(ev.pointerId);return}
+ pan={x:ev.clientX,y:ev.clientY,tx:TR.x,ty:TR.y,moved:0};net.setPointerCapture(ev.pointerId)});
+net.addEventListener("pointermove",ev=>{if(!pan)return;
+ pan.moved=Math.max(pan.moved||0,Math.abs(ev.clientX-pan.x)+Math.abs(ev.clientY-pan.y));
+ if(pan.cv!=null)return;
+ if(pan.node){if(pan.moved<10)return;const r=net.getBoundingClientRect();pan.node.x=(ev.clientX-r.left-TR.x)/TR.k;pan.node.y=(ev.clientY-r.top-TR.y)/TR.k;kick();return}
+ TR.x=pan.tx+(ev.clientX-pan.x);TR.y=pan.ty+(ev.clientY-pan.y);applyTr()});
+addEventListener("pointerup",()=>{
+ if(pan&&(pan.moved||0)<10){if(pan.cv!=null&&FOCUS==null)setFocus(pan.cv);else pick(pan.node?pan.node.sp.id:null)}
+ pan=null;pinned=null});
+$("zi").onclick=()=>{TR.k=Math.min(6,TR.k*1.4);applyTr()};
+$("zo").onclick=()=>{TR.k=Math.max(.18,TR.k*.7);applyTr()};
+$("zr").onclick=()=>{fit();kick()};
+const VIEWN={1:"Constel·lació",2:"Arbre evolutiu",3:"Grans síndromes",4:"Laboratori"};
+function updTitle(){const e=$("st");if(!e)return;
+ e.textContent=" · "+(view===1?(FAC[KEY][0]+(FOCUS!=null?": "+label(KEY,FOCUS):"")):VIEWN[view])}
+function setFocus(v){FOCUS=v;sel=null;hov=null;drawNet();intro();updBack();updTitle()}
+const back=document.createElement("button");back.id="back";back.type="button";
+back.innerHTML="&#8592; Totes les constel\u00b7lacions";back.style.display="none";
+back.addEventListener("click",()=>setFocus(null));
+stage.appendChild(back);
+function updBack(){back.style.display=(FOCUS!=null&&view===1)?"inline-flex":"none";}
+function size(){W=net.clientWidth||1000;H=net.clientHeight||680;kick()}
+const ro=new ResizeObserver(size);ro.observe(net);
+// ================= ARBRE EVOLUTIU =================
+const ERES=[["Món RNA i primers virus","4,5 Ga","Les molècules d'RNA es perpetuen i acaben protegint-se dins de càpsides: l'origen dels virus."],["Gramnegatius (hidrobacteris)","3,5–2,5 Ga","Paret fina amb membrana externa de lipopolisacàrid, nascuda al medi aquàtic."],["La gran oxidació","2,4–2,1 Ga","Els cianobacteris omplen l'atmosfera d'O₂: apareixen els aerotolerants i les endòspores."],["Grampositius (terrabacteris)","2,0 Ga","Capa gruixuda de peptidoglican i pèrdua de la membrana externa per colonitzar la terra ferma."],["Actinobacteris i micobacteris","1,5 Ga","Àcids corinomicòlics i micòlics: una paret impermeable, a canvi de créixer a poc a poc."],["Cèl·lula eucariota","0,85 Ga","Un arqueu del grup Asgard fagocita un alfaproteobacteri: neixen el mitocondri i els protists."],["Fongs","1,0–0,5 Ga","Paret de quitina i membrana amb ergosterol; sapròfits que només ocasionalment ens parasiten."],["Helmints","0,5 Ga","Primer els platihelmints i després els nematodes: macroparàsits amb cicles indirectes."]];
+$("eres").innerHTML=ERES.map(([t,g,d])=>`<li><b>${esc(t)}</b><span class="ga">${esc(g)}</span><span>${esc(d)}</span></li>`).join("");
+function drawTree(){
+ const host=$("treew"),svg=$("tree");
+ const ps=SP.filter(vis);svg.textContent="";
+ if(!ps.length){svg.setAttribute("height",40);return}
+ const root={name:"Els paràsits",children:[],map:new Map()};
+ ps.forEach(p=>{let n=root;p.cl.forEach(c=>{if(!n.map.has(c)){const o={name:c,children:[],map:new Map()};n.map.set(c,o);n.children.push(o)}n=n.map.get(c)});n.children.push({name:p.n,sp:p,children:[],map:new Map()})});
+ let depth=0,leaf=0;const nodes=[];
+ (function walk(n,d){n.d=d;depth=Math.max(depth,d);nodes.push(n);
+  if(!n.children.length){n.pos=leaf++;return}
+  n.children.forEach(c=>walk(c,d+1));
+  n.pos=(n.children[0].pos+n.children[n.children.length-1].pos)/2})(root,0);
+ const step=17,w=Math.max(host.clientWidth-40,700),left=24,right=300;
+ const h=leaf*step+60,cw=Math.max(w-left-right,180);
+ svg.setAttribute("width",w);svg.setAttribute("height",h);
+ const gg=mk("g",{transform:`translate(${left},24)`});svg.appendChild(gg);
+ const X=n=>n.d/Math.max(depth,1)*cw,Y=n=>n.pos*step;
+ const lg=mk("g");gg.appendChild(lg);
+ nodes.forEach(n=>n.children.forEach(c=>{const x0=X(n),y0=Y(n),x1=X(c),y1=Y(c),mx=(x0+x1)/2;
+  lg.appendChild(mk("path",{d:`M${x0},${y0}C${mx},${y0} ${mx},${y1} ${x1},${y1}`,fill:"none",stroke:c.sp?col(c.sp):"#2a3c4b","stroke-opacity":c.sp?.55:.9}))}));
+ nodes.forEach(n=>{
+  const g2=mk("g",{transform:`translate(${X(n)},${Y(n)})`});
+  if(n.sp){const c=mk("circle",{r:4,fill:col(n.sp)});c.style.cursor="pointer";
+   c.addEventListener("click",()=>pick(n.sp.id));c.addEventListener("mouseenter",ev=>showTip(ev,n.sp));c.addEventListener("mousemove",ev=>showTip(ev,n.sp));c.addEventListener("mouseleave",hideTip);g2.appendChild(c)}
+  const t=mk("text",{x:n.sp?8:3,y:n.sp?4:-6,"text-anchor":"start",class:n.sp?"lbl2":"lbl3",fill:n.sp?(n.sp.id===sel?"#fff":"#dbe6ee"):"#93a4b2"});
+  if(n.sp){t.style.fontStyle=n.sp.g!=="V"?"italic":"normal";t.textContent=n.name}else svgText(t,n.name);
+  if(n.sp){t.style.cursor="pointer";t.addEventListener("click",()=>pick(n.sp.id))}
+  g2.appendChild(t);gg.appendChild(g2)});
+}
+// ================= MATRIUS =================
+function grid(key,host,intro){
+ const ps=SP.filter(vis),m=new Map();
+ ps.forEach(p=>valsOf(p,key).forEach(v=>{if(!m.has(v))m.set(v,[]);m.get(v).push(p)}));
+ const rows=[...m.entries()].sort((a,b)=>b[1].length-a[1].length);
+ $(host).innerHTML=intro+(rows.map(([v,list])=>`<section class="blk"><h3>${itx(label(key,v))} <span>${list.length}</span></h3><div class="chips2">${list.map(p=>`<button class="sp" data-i="${p.id}" style="--c:${col(p)}">${italShort(p)}</button>`).join("")}</div></section>`).join("")||'<p class="note">Cap resultat amb aquest filtre.</p>');
+}
+const DXINFO=`<p class="note">Del capítol de diagnosi microbiològica. Els mètodes <b>directes</b> busquen el paràsit o els seus productes: microscòpia amb tincions (Ziehl-Neelsen, Giemsa) sobre frotis i gota gruixuda o en fresc (tinta xinesa, KOH, cinta de Graham, skin snip), cultius d'enriquiment (hemocultiu, tioglicolat, NNN, MGIT), selectius i diferencials (MacConkey, Chapman, Granada, Thayer-Martin, SS, Sabouraud, BCYE), cultius vírics en shell vial, detecció d'antigen per immunocromatografia o ELISA i detecció de material genètic per PCR a temps real i càrrega vírica. Els <b>indirectes</b> detecten la resposta immunitària humoral (ELISA, transferència Western, microaglutinació) o la <b>resposta immune cel·lular</b> (IGRA, prova de la tuberculina, lepromina), i donen un diagnòstic retrospectiu.</p>`;
+const CLINFO=`<p class="note">Les grans síndromes amb què arriba el pacient. Una mateixa espècie en pot causar diverses: per això els blocs es creuen.</p>`;
+// ================= FITXA =================
+const det=$("det");
+function intro(){
+ const vp=SP.filter(vis);
+ const nS=new Set();vp.forEach(p=>p.syn.forEach(s=>nS.add(s)));
+ const rows=CL.map(c=>`<li><button class="v" data-k="${esc(c.v)}">${itx(label(KEY,c.v))}</button><span>${c.ps.length}</span></li>`).join("");
+ det.innerHTML=`<h2>${esc(FAC[KEY][0])}</h2>
+ <p class="d">Només hi surten els paràsits del llibre que tenen aquesta característica: el Gram és cosa dels bacteris, nu o embolcallat i la classificació de Baltimore dels virus, la morfologia dels fongs i el tipus de cicle dels protozous i els helmints. Cada núvol és un valor d'aquesta característica i cada punt, una espècie o un grup del llibre, pintat segons el seu regne. Canvia la característica a la barra <b>Constel·lació per</b> de sota i els paràsits es tornen a agrupar: per la font, la patogènia, la resposta immunitària, el Gram, la capa de peptidoglicà, l'oxigen, el cultiu, el cicle, la classificació de Baltimore, el vector, la síndrome clínica, la tècnica de diagnosi, la vacuna o el capítol del llibre on surt. Si entres en un grup taxonòmic, a dins es reparteix per ordre o família. El tractament té una constel·lació per regne (antibiòtics als bacteris, antifúngics als fongs, antiparasitaris als protozous i helmints, antivírics als virus), agrupada pel fàrmac de menor espectre.</p>
+ <div class="stat"><div><b>${new Set(NODES.map(n=>n.sp.id)).size}</b><span>espècies</span></div><div><b>${CL.length}</b><span>constel·lacions</span></div><div><b>${nS.size}</b><span>síndromes</span></div></div>
+ ${FOCUS!=null?`<p class="note" style="padding-left:0">Estàs veient només el núvol <b>${itx(label(KEY,FOCUS))}</b>. Toca «Totes les constel·lacions» per tornar.</p>`:""}
+ <h3>Els núvols d'ara</h3><ul class="cls">${rows}</ul>
+ <h3>Nomenclatura</h3><p class="d">Els noms d'espècie van en cursiva, amb el gènere en majúscula i l'espècie en minúscula (<i>Mycobacterium tuberculosis</i>). Els virus, que no segueixen la nomenclatura binomial llatina, van en rodona.</p>`;
+}
+const facBlock=p=>FK.filter(k=>k!=="grp"&&k!=="chap"&&valsOf(p,k).length).map(k=>`<h3 style="color:${FAC[k][1]}">${esc(FAC[k][0])}</h3><div class="pg">${valsOf(p,k).map(v=>`<button class="v" data-q="${esc(label(k,v))}">${itx(label(k,v))}</button>`).join("")}</div>`).join("");
+function pick(i){
+ sel=i;style();
+ if(view===2)drawTree();
+ document.querySelectorAll(".sp.on").forEach(b=>b.classList.remove("on"));
+ if(i==null){intro();return}
+ const p=byId.get(i);
+ document.querySelectorAll('.sp[data-i="'+i+'"]').forEach(b=>b.classList.add("on"));
+ let rel="";
+ const mine=NODES.filter(n=>n.sp.id===p.id);
+ if(mine.length){const seen=new Set();
+  rel=mine.map(n=>{if(seen.has(n.c0))return"";seen.add(n.c0);
+   const others=n.c0.ps.filter(o=>o.sp!==p);
+   return `<h3 style="color:${keyCol()}">Al mateix núvol · ${esc(label(KEY,n.c0.v))}</h3>`+
+    (others.length?`<div class="chips2">${others.slice(0,40).map(o=>`<button class="sp" data-i="${o.sp.id}" style="--c:${col(o.sp)}">${italShort(o.sp)}</button>`).join("")}</div>${others.length>40?`<p class="note">i ${others.length-40} més.</p>`:""}`:`<p class="note">És l'únic del llibre en aquest núvol.</p>`)}).join("")}
+ det.innerHTML=`<span class="tag" style="background:${col(p)}">${esc(G[p.g][0])}</span><h2>${ital(p)}</h2>
+ <div class="d">${p.cl.map(itx).join(" › ")}</div>
+ ${p.ref?`<div class="ref"><span class="pnum">p. ${esc(p.ref.p)}</span><b>Capítol ${esc(p.ref.c)}</b><span>${itx(p.ref.s)}</span></div>`:""}
+ ${facBlock(p)}
+ ${p.cycd?`<h3 style="color:#8fcf5a">Detall del cicle</h3><p>${itx(p.cycd)}</p>`:""}
+ <h3>Diagnosi</h3><p>${itx(p.dx)}</p>
+ ${p.vacx?`<h3 style="color:#8fe3a0">Vacuna</h3><p>${itx(p.vacx)}</p>`:""}
+ <h3>Tractament</h3>${p.tx1?`<p class="first"><span>D\u2019elecció, de menor espectre</span>${itx(p.tx1)}</p>`:""}<p>${itx(p.tx)}</p>
+ <h3>Incidència</h3><p>${itx(p.inc)}</p>
+ ${rel}`;
+ det.scrollTop=0;
+}
+det.addEventListener("click",ev=>{
+ const b=ev.target.closest("button[data-i]");
+ if(b){const p=byId.get(b.dataset.i);if(!onG.has(p.g)){onG.add(p.g);sync()}pick(b.dataset.i);return}
+ const v=ev.target.closest("button.v");
+ if(v){if(v.dataset.k!=null){const c=CL.find(c=>c.v===v.dataset.k);if(c&&c.ps.length)pick(c.ps[0].id);return}
+  $("q").value=v.dataset.q;q=nrm(v.dataset.q);sync()}
+});
+stage.addEventListener("click",ev=>{const b=ev.target.closest("button.sp");if(b)pick(b.dataset.i)});
+// ================= CONTROLS =================
+$("gk").addEventListener("click",ev=>{const b=ev.target.closest("[data-g]");if(!b)return;ev.stopPropagation();const g=b.dataset.g;
+ if(onG.size===GO.length){onG.clear();onG.add(g)}else if(onG.has(g)){onG.delete(g);if(!onG.size)GO.forEach(x=>onG.add(x))}else onG.add(g);sync()});
+$("leg").addEventListener("click",ev=>{const b=ev.target.closest("[data-k]");if(!b)return;
+ KEY=b.dataset.k;FOCUS=null;
+ document.querySelectorAll("#leg [data-k]").forEach(x=>{const on=x.dataset.k===KEY;x.setAttribute("aria-pressed",on);x.querySelector("b").style.background=on?FAC[x.dataset.k][1]:"transparent"});
+ sel=null;hov=null;drawNet();intro();updBack();updTitle()});
+$("q").addEventListener("input",ev=>{q=nrm(ev.target.value.trim());sync()});
+function sync(){
+ document.querySelectorAll("[data-g]").forEach(b=>b.setAttribute("aria-pressed",onG.has(b.dataset.g)));
+ if(sel!=null&&!vis(byId.get(sel)))sel=null;
+ if(FOCUS!=null&&!SP.filter(vis).length)FOCUS=null;
+ drawNet();updBack();if(view===2)drawTree();
+ grid("syn","clinw",CLINFO);grid("dxt","labw",DXINFO);
+ if(sel!=null)pick(sel);else intro();
+}
+function route(){
+ const h=location.hash.replace("#","");
+ view=h==="arbre"?2:h==="clinica"?3:h==="laboratori"?4:1;
+ [1,2,3,4].forEach(k=>{$("v"+k).classList.toggle("on",k===view);$("t"+k).toggleAttribute("aria-current",k===view)});
+ $("gkd").style.display=view===1?"block":"none";
+ $("zoomc").style.display=view===1?"flex":"none";
+ $("leg").style.display=view===1?"flex":"none";
+ updBack();
+ if(view===1){size()}
+ if(view===2)drawTree();
+ updTitle();
+}
+addEventListener("hashchange",route);
+if(matchMedia("(max-width:600px)").matches)$("gkd").open=false;
+applyTr();drawNet();intro();grid("syn","clinw",CLINFO);grid("dxt","labw",DXINFO);route();
+}
+</script></body></html>
