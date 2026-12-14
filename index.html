@@ -41,6 +41,7 @@ svg{display:block}
 .lbl2{font:500 12px Inter,sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:3px}
 .lbl3{font:600 11px Inter,sans-serif}
 .hl{font:600 17px Newsreader,Georgia,serif;font-style:normal;pointer-events:none;opacity:.92;paint-order:stroke;stroke:var(--bg);stroke-width:5px}
+.sgl{font:600 10.5px Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;opacity:.75;pointer-events:none;paint-order:stroke;stroke:var(--bg);stroke-width:3px}
 .hl .hn{font:500 11px Inter,sans-serif;font-style:normal;opacity:.65;letter-spacing:.06em}
 #gkd{position:absolute;left:14px;bottom:14px;z-index:4;background:#06101add;border:1px solid var(--line);border-radius:12px;padding:6px 12px;font-size:13px;backdrop-filter:blur(4px)}
 #gkd summary{cursor:pointer;color:var(--mut);font-weight:600;min-height:28px;display:flex;align-items:center}
@@ -119,7 +120,7 @@ footer{padding:10px max(3vw,16px);color:var(--mut);font-size:12px;border-top:1px
 <main>
 <section id="stage">
 <div class="view" id="v1"><svg id="net" role="img" aria-label="Constel·lació de microorganismes"></svg></div>
-<div class="view" id="v2"><div id="treew"><details class="era" open><summary>Del món RNA a la parasitosi: vuit fites evolutives</summary><ul id="eres"></ul></details><svg id="tree" role="img" aria-label="Arbre evolutiu"></svg></div></div>
+<div class="view" id="v2"><div id="treew"><details class="era" open><summary>Del món RNA a la parasitosi: les grans fites evolutives</summary><ul id="eres"></ul></details><svg id="tree" role="img" aria-label="Arbre evolutiu"></svg></div></div>
 <div class="view" id="v3"><div id="clinw"></div></div>
 <div class="view" id="v4"><div id="labw"></div></div>
 <div id="zoomc"><button id="zi" aria-label="Apropa">+</button><button id="zo" aria-label="Allunya">−</button><button id="zr" aria-label="Centra">⟲</button></div>
@@ -140,7 +141,7 @@ window.SP=(window.SP||[]).concat([
 {id:"prev",n:"Prevotella",g:"B",cl:"Gracilicuts|Bacteroïdets|Bacteroidals",f:{src:"A,Z",pat:"B",loc:"Extracel·lular",gram:"Gramnegatiu",o2:"Anaerobi",mob:"Immòbil",form:"Bacil",mic:"Orofaringe"},syn:["SNC","Abscessos i infecció mixta","Respiratòria alta"],dx:"Cultiu anòxic de pus o aspirat.",tx:"Drenatge + metronidazole o amoxicil·lina-clavulànic.",inc:"Freqüent en infeccions otorrinolaringològiques."},
 {id:"porp",n:"Porphyromonas",g:"B",cl:"Gracilicuts|Bacteroïdets|Bacteroidals",f:{src:"A,Z",pat:"B",loc:"Extracel·lular",gram:"Gramnegatiu",o2:"Anaerobi",mob:"Immòbil",form:"Bacil",mic:"Orofaringe"},syn:["SNC","Abscessos i infecció mixta"],dx:"Cultiu anòxic; vinculat a la placa dental.",tx:"Drenatge + metronidazole o clindamicina.",inc:"Associat a periodontitis."},
 {id:"fuso",n:"Fusobacterium necrophorum",g:"B",cl:"Gracilicuts|Fusobacteris|Fusobacterials",f:{src:"A,Z",pat:"B",loc:"Extracel·lular",gram:"Gramnegatiu",o2:"Anaerobi",mob:"Immòbil",form:"Bacil fusiforme",mic:"Orofaringe"},syn:["SNC","Abscessos i infecció mixta","Respiratòria alta","Sèpsia"],dx:"Cultiu anòxic; sospita en tromboflebitis jugular (síndrome de Lemierre).",tx:"Metronidazole o amoxicil·lina-clavulànic, amb drenatge.",inc:"Rar però greu en joves amb faringitis."},
-{id:"sbmo",n:"Streptobacillus moniliformis",g:"B",cl:"Gracilicuts|Fusobacteris|Fusobacterials",f:{src:"A,Z",pat:"B",loc:"Extracel·lular",gram:"Gramnegatiu",o2:"Anaerobi",mob:"Immòbil",form:"Bacil"},syn:["Síndrome febril","Osteoarticular"],dx:"Hemocultiu enriquit; antecedent de mossegada de rata.",tx:"Penicil·lina G; doxiciclina en al·lèrgia.",inc:"Molt baixa (febre per mossegada de rata)."},
+{id:"sbmo",n:"Streptobacillus moniliformis",g:"B",cl:"Gracilicuts|Fusobacteris|Fusobacterials",f:{src:"Z",pat:"B",loc:"Extracel·lular",gram:"Gramnegatiu",o2:"Anaerobi",mob:"Immòbil",form:"Bacil"},syn:["Síndrome febril","Osteoarticular"],dx:"Hemocultiu enriquit; antecedent de mossegada de rata.",tx:"Penicil·lina G; doxiciclina en al·lèrgia.",inc:"Molt baixa (febre per mossegada de rata)."},
 {id:"pept",n:"Peptostreptococcus",g:"B",cl:"Terrabacteris|Firmicuts|Clostridials",f:{src:"A",pat:"B",loc:"Extracel·lular",gram:"Grampositiu",o2:"Anaerobi",mob:"Immòbil",form:"Coc",mic:"Orofaringe, còlon, vagina"},syn:["SNC","Abscessos i infecció mixta"],dx:"Cultiu anòxic de pus.",tx:"Drenatge + penicil·lina, clindamicina o metronidazole.",inc:"Habitual en infeccions mixtes."},
 {id:"veil",n:"Veillonella",g:"B",cl:"Terrabacteris|Firmicuts|Clostridials",f:{src:"A",pat:"B",loc:"Extracel·lular",gram:"Gramnegatiu",o2:"Anaerobi",mob:"Immòbil",form:"Coc",mic:"Orofaringe"},syn:["SNC","Abscessos i infecció mixta"],dx:"Cultiu anòxic.",tx:"Metronidazole o betalactàmics amb inhibidor.",inc:"Poc patogènic; part de la microbiota oral."},
 {id:"gvag",n:"Gardnerella vaginalis",g:"B",cl:"Terrabacteris|Actinobacteris|Bifidobacterials",f:{src:"A",pat:"B",loc:"Extracel·lular",gram:"Gram variable",o2:"Anaerobi facultatiu",mob:"Immòbil",form:"Bacil pleomorf",mic:"Vagina"},syn:["ITS i urogenital"],dx:"Cèl·lules clau (clue cells) en el frotis vaginal; desplaçament de Lactobacillus.",tx:"Metronidazole oral o en crema; clindamicina local.",inc:"Causa molt freqüent de vaginosi bacteriana."},
@@ -201,7 +202,7 @@ window.SP=(window.SP||[]).concat([
 {id:"rtyp",n:"Rickettsia typhi",g:"B",cl:"Gracilicuts|Proteobacteris|Alfa|Rickettsials",f:{src:"Z",pat:"A",loc:"Intracel·lular",gram:"Gramnegatiu",o2:"Aerobi",mob:"Immòbil",form:"Pleomòrfic"},vec:["Puça"],syn:["Síndrome febril","Pell i parts toves"],dx:"Serologia.",tx:"Doxiciclina.",inc:"Tifus murí, endèmic en ports i àrees urbanes amb rosegadors."},
 {id:"otsu",n:"Orientia tsutsugamushi",g:"B",cl:"Gracilicuts|Proteobacteris|Alfa|Rickettsials",f:{src:"Z",pat:"A",loc:"Intracel·lular",gram:"Gramnegatiu",o2:"Aerobi",mob:"Immòbil",form:"Pleomòrfic"},vec:["Àcar trombicúlid"],syn:["Síndrome febril","Pell i parts toves"],dx:"Serologia; escara d'inoculació.",tx:"Doxiciclina o azitromicina.",inc:"Tifus dels matolls: Àsia, Oceania i nord d'Austràlia."},
 {id:"apha",n:"Anaplasma phagocytophilum",g:"B",cl:"Gracilicuts|Proteobacteris|Alfa|Rickettsials",f:{src:"Z",pat:"A",loc:"Intracel·lular",gram:"Gramnegatiu",o2:"Aerobi",mob:"Immòbil",form:"Pleomòrfic"},vec:["Paparra dura"],syn:["Síndrome febril","Hepatobiliar"],dx:"Mòrules en neutròfils, PCR i serologia; sense exantema.",tx:"Doxiciclina.",inc:"27 casos descrits al nord i l'est d'Europa; dos a la Península."},
-{id:"bcer",n:"Bacillus cereus",g:"B",cl:"Terrabacteris|Firmicuts|Bacil·lals",f:{src:"S,Z",pat:"B",loc:"Extracel·lular",gram:"Grampositiu",o2:"Anaerobi facultatiu",mob:"Mòbil",form:"Bacil esporulat"},syn:["Gastrointestinal","Toxínica","Ocular"],dx:"Cultiu d'aliment i femta; clínica emètica o diarreica.",tx:"Suport; vancomicina en infeccions invasives.",inc:"Intoxicació alimentària clàssica de l'arròs cuit i reescalfat."},
+{id:"bcer",n:"Bacillus cereus",g:"B",cl:"Terrabacteris|Firmicuts|Bacil·lals",f:{src:"Z",pat:"B",loc:"Extracel·lular",gram:"Grampositiu",o2:"Anaerobi facultatiu",mob:"Mòbil",form:"Bacil esporulat"},syn:["Gastrointestinal","Toxínica","Ocular"],dx:"Cultiu d'aliment i femta; clínica emètica o diarreica.",tx:"Suport; vancomicina en infeccions invasives.",inc:"Intoxicació alimentària clàssica de l'arròs cuit i reescalfat."},
 {id:"bant",n:"Bacillus anthracis",g:"B",cl:"Terrabacteris|Firmicuts|Bacil·lals",f:{src:"Z",pat:"A",loc:"Extracel·lular",gram:"Grampositiu",o2:"Anaerobi facultatiu",mob:"Immòbil",form:"Bacil esporulat"},syn:["Pell i parts toves","Pneumònia","Gastrointestinal","Sèpsia","Toxínica"],dx:"Gram i cultiu de la lesió o sang; PCR. Risc biològic.",tx:"Ciprofloxacina o doxiciclina + clindamicina; antitoxina.",inc:"Càrbol: rara; arma biològica potencial."},
 {id:"lmon",n:"Listeria monocytogenes",g:"B",cl:"Terrabacteris|Firmicuts|Bacil·lals",f:{src:"Z",pat:"B",loc:"Intracel·lular",gram:"Grampositiu",o2:"Anaerobi facultatiu",mob:"Mòbil",form:"Bacil"},syn:["SNC","Sèpsia","Congènita","Gastrointestinal","Immunodeprimit"],dx:"Hemocultiu i cultiu de LCR; creix en fred (enriquiment).",tx:"Ampicil·lina + gentamicina (resistent a cefalosporines).",inc:"Brots per aliments refrigerats; greu en embarassades i gent gran."},
 {id:"saur",n:"Staphylococcus aureus",g:"B",cl:"Terrabacteris|Firmicuts|Bacil·lals",f:{src:"A",pat:"A,B,C",loc:"Extracel·lular",gram:"Grampositiu",o2:"Anaerobi facultatiu",mob:"Immòbil",form:"Coc en raïm",mic:"Nasofaringe, pell",med:"Agar Chapman, agar sang (hemòlisi β)"},syn:["SNC","Pell i parts toves","Osteoarticular","Sèpsia","Cardiovascular","Pneumònia","Toxínica","Nosocomial"],dx:"Cultiu; coagulasa positiva; detecció de PBP2a per a MRSA.",tx:"Cloxacil·lina; vancomicina o daptomicina si MRSA. Grup ESKAPE.",inc:"Primer causant d'infeccions de pell, os i endocarditis."},
@@ -650,6 +651,11 @@ const valsOf=(p,k)=>{if(k==="grp")return[G[p.g][0]];if(k==="vec")return p.vec;if
  if(k==="txfu"||k==="txpa")return k===p.txk?[p.txn]:[];const v=p.f[k];if(!v)return[];if(k==="src"||k==="pat")return String(v).split(",").map(s=>s.trim());return[String(v)]};
 const label=(k,v)=>k==="src"?(SRC[v]||v):k==="pat"?(PATX[v]||v):v;
 const IDX={};FK.forEach(k=>{const m=new Map();SP.forEach(p=>valsOf(p,k).forEach(v=>{if(!m.has(v))m.set(v,[]);m.get(v).push(p.id)}));IDX[k]=m});
+const CL1ORD=new Map();SP.forEach((p,i)=>{if(!CL1ORD.has(p.f.cl1))CL1ORD.set(p.f.cl1,i)});
+const TAXORD=new Map();SP.forEach((p,i)=>{const k=p.f.cl2;if(k!=null&&!TAXORD.has(k))TAXORD.set(k,[GO.indexOf(p.g),(CL1ORD.get(p.f.cl1)??9e9)*1e4+i])});
+const taxRank=v=>TAXORD.get(v)||[9,9e9];
+const spRank=p=>{const r=taxRank(p.f.cl2);return [GO.indexOf(p.g),r[1],SP.indexOf(p)]};
+const bySpTax=(a,b)=>{const x=spRank(a),y=spRank(b);return x[0]-y[0]||x[1]-y[1]||x[2]-y[2]};
 const byId=new Map(SP.map(p=>[p.id,p]));
 // ---------- estat ----------
 const onG=new Set(GO);
@@ -689,17 +695,16 @@ const TXFUORD=new Map("Griseofulvina|Amfotericina B|Flucitosina|Azoles tòpics|F
 const MORFORD=new Map("Unicel·lular intracel·lular|Unicel·lular (trofozoït i cist)|Llevat|Llevat capsulat|Llevat amb pseudohifes|Llevat lipòfil|Filamentós no septat|Filamentós septat|Filamentós septat (dermatòfit)|Dimorf".split("|").map((n,i)=>[n,i]));
 const TXBORD=new Map("Penicil·lina|Penicil·lina benzatina|Amoxicil·lina i ampicil·lina|Amoxicil·lina-clavulànic|Piperacil·lina-tazobactam|Cloxacil·lina i cefazolina|Cefuroxima|Ceftriaxona o cefotaxima|Cefalosporines antipseudomònes|Cefepima|Vancomicina|Fosfomicina|Pauta antituberculosa (HRZE)|Daptomicina o linezolid|Colistina|Doxiciclina|Tetraciclines|Gentamicina|Amikacina o tobramicina|Estreptomicina|Azitromicina|Claritromicina|Eritromicina o macròlids|Espiramicina|Clindamicina|Cloramfenicol|Ciprofloxacina|Quinolones respiratòries|Metronidazole|Rifampicina i derivats|Fidaxomicina|Cotrimoxazole|Pirimetamina i sulfadiazina|Dapsona i clofazimina (lepra)|Immunoglobulines i anticossos".split("|").map((n,i)=>[n,i]));
 const SUBKEY={cl2:"clz"};
+const subKeyOf=()=>SUBKEY[KEY]||"cl2";
 let SUBK=null;
-const subVal=p=>SUBK?(p.f[SUBK]||G[p.g][0]):G[p.g][0];
+const subVal=p=>(SUBK&&p.f[SUBK])||G[p.g][0];
 function clusters(){
  const m=new Map();
  NODES.forEach(n=>{if(!m.has(n.v))m.set(n.v,[]);m.get(n.v).push(n)});
  const ORD={grp:1,cl1:1,cl2:1,clz:1,chap:1};
  let arr=[...m.entries()];
  if(FOCUS!=null){
-  if(SUBK){const ix=new Map();SP.forEach((p,i)=>{const v=p.f[SUBK];if(v!=null&&!ix.has(v))ix.set(v,i)});
-   arr.sort((a,b)=>(ix.get(a[0])??1e9)-(ix.get(b[0])??1e9))}
-  else arr.sort((a,b)=>GO.findIndex(g=>G[g][0]===a[0])-GO.findIndex(g=>G[g][0]===b[0]))}
+  arr.sort((a,b)=>GO.findIndex(g=>G[g][0]===a[0])-GO.findIndex(g=>G[g][0]===b[0]))}
  else if(ORD[KEY]){
   const ix=new Map();SP.forEach((p,i)=>valsOf(p,KEY).forEach(v=>{if(!ix.has(v))ix.set(v,i)}));
   const kg=e=>{const c={};e[1].forEach(n=>c[n.sp.g]=(c[n.sp.g]||0)+1);
@@ -716,25 +721,58 @@ function clusters(){
  const cols=Math.max(1,Math.ceil(Math.sqrt(arr.length*1.7)));
  const maxc=arr.reduce((x,e)=>Math.max(x,e[1].length),1);
  const cell=(FOCUS!=null?1.35:1)*2*(52+12*Math.sqrt(maxc));CELL=cell;
+ if(FOCUS!=null)arr.forEach(e=>e[1].sort((a,b)=>bySpTax(a.sp,b.sp)));
  CL=arr.map(([v,ps],i)=>{const c={v,ps,x:(i%cols+.5)*cell,y:((i/cols|0)+.5)*cell,r:18+11*Math.sqrt(ps.length)};ps.forEach(n=>n.c0=c);return c});
  if(FOCUS!=null)gridLayout();
 }
 function gridLayout(){
- const CW=176,RH=25,GAP=54,MAXR=26;
+ const CW=190,RH=23,GAPX=56,GAPY=50,MAXR=30;
+ const sk=SUBK;
  CL.forEach(c=>{
-  const n=c.ps.length,cols=Math.max(1,Math.ceil(n/MAXR)),rows=Math.ceil(n/cols);
-  c.cols=cols;c.rows=rows;c.w=cols*CW;c.h=rows*RH+44;
+  // dins del regne, les espècies van per subgrups, amb el nom del subgrup a sobre
+  const m=new Map();
+  c.ps.forEach(n=>{const v=(sk&&n.sp.f[sk])||(n.sp.f.cl2||G[n.sp.g][0]);if(!m.has(v))m.set(v,[]);m.get(v).push(n)});
+  const subs=[...m.entries()].sort((a,b)=>{const x=taxRank(a[0]),y=taxRank(b[0]);return x[0]-y[0]||x[1]-y[1]});
+  const items=[];
+  subs.forEach(([v,ns])=>{items.push({h:v});ns.sort((a,b)=>bySpTax(a.sp,b.sp)).forEach(n=>items.push({n}))});
+  c.items=items;
+  const cols=Math.max(1,Math.ceil(items.length/MAXR)),rows=Math.ceil(items.length/cols);
+  c.cols=cols;c.rows=rows;c.w=cols*CW;c.h=rows*RH+46;
  });
- const totalW=CL.reduce((a,c)=>a+c.w,0)+GAP*(CL.length-1);
- let x=-totalW/2;
- CL.forEach(c=>{
-  c.x=x+c.w/2;c.y=0;x+=c.w+GAP;
-  c.ps.forEach((nd,i)=>{const r=Math.floor(i/c.cols),cc=i%c.cols;
-   nd.x=c.x+(cc-(c.cols-1)/2)*CW-CW*0.28;
-   nd.y=c.y+22+(r-(c.rows-1)/2)*RH;nd.vx=0;nd.vy=0});
-  c.lx=c.x;c.ly=c.y-c.h/2+6;c.r=Math.max(c.w,c.h)/2;
+ const totalW=CL.reduce((a,c)=>a+c.w+GAPX,0)-GAPX;
+ const maxW=CL.reduce((a,c)=>Math.max(a,c.w),0);
+ const pack=budget=>{const rs=[];let cur=[],wsum=0;
+  CL.forEach(c=>{const add=c.w+(cur.length?GAPX:0);
+   if(cur.length&&wsum+add>budget){rs.push({items:cur,w:wsum});cur=[];wsum=0}
+   wsum+=c.w+(cur.length?GAPX:0);cur.push(c)});
+  if(cur.length)rs.push({items:cur,w:wsum});return rs};
+ let rows=null,best=1e9;
+ for(let nr=1;nr<=Math.min(4,CL.length);nr++){
+  const rs=pack(Math.max(maxW,totalW/nr));
+  const W=rs.reduce((a,r)=>Math.max(a,r.w),0);
+  const H=rs.reduce((a,r)=>a+r.items.reduce((m,c)=>Math.max(m,c.h),0)+GAPY,0)-GAPY;
+  const sc=Math.abs(Math.log((W/H)/1.6));
+  if(sc<best){best=sc;rows=rs}
+ }
+ let y=0;
+ rows.forEach(r=>{
+  const h=r.items.reduce((a,c)=>Math.max(a,c.h),0);
+  let x=-r.w/2;
+  r.items.forEach(c=>{
+   c.x=x+c.w/2;c.y=y+c.h/2;x+=c.w+GAPX;
+   c.heads=[];
+   c.items.forEach((it,i)=>{
+    const col=Math.floor(i/c.rows),row=i%c.rows;
+    const px=c.x+(col-(c.cols-1)/2)*CW-CW*0.30,py=c.y+24+(row-(c.rows-1)/2)*RH;
+    if(it.h!=null)c.heads.push({x:px,y:py+4,name:it.h});
+    else{it.n.x=px;it.n.y=py;it.n.vx=0;it.n.vy=0}
+   });
+   c.lx=c.x;c.ly=c.y-c.h/2+6;c.r=Math.max(c.w,c.h)/2;
+  });
+  y+=h+GAPY;
  });
 }
+
 const cx=n=>n.c0?n.c0.x:W/2,cy=n=>n.c0?n.c0.y:H/2;
 function fit(){if(!NODES.length)return;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;NODES.forEach(n=>{x0=Math.min(x0,n.x);x1=Math.max(x1,n.x);y0=Math.min(y0,n.y);y1=Math.max(y1,n.y)});const pad=70,k=Math.max(.18,Math.min(FOCUS!=null?2.6:2,Math.min(W/(x1-x0+pad*2),H/(y1-y0+pad*2))));TR.k=k;TR.x=W/2-k*(x0+x1)/2;TR.y=H/2-k*(y0+y1)/2;applyTr()}
 function drawNet(){
@@ -744,8 +782,8 @@ function drawNet(){
   if(KEY==="grp"){NODES.push({sp,v:G[sp.g][0]});return}
   valsOf(sp,KEY).forEach(v=>NODES.push({sp,v}));
  });
- SUBK=FOCUS!=null?(SUBKEY[KEY]||null):null;
- if(FOCUS!=null){NODES=NODES.filter(n=>n.v===FOCUS);NODES.forEach(n=>n.v=subVal(n.sp))}
+ SUBK=FOCUS!=null?subKeyOf():null;
+ if(FOCUS!=null){NODES=NODES.filter(n=>n.v===FOCUS);NODES.forEach(n=>n.v=G[n.sp.g][0])}
  if(!NODES.length){FOCUS=null;NODES=[];SP.filter(vis).forEach(sp=>{if(KEY==="grp"){NODES.push({sp,v:G[sp.g][0]});return}valsOf(sp,KEY).forEach(v=>NODES.push({sp,v}))})}
  clusters();
  if(FOCUS==null)NODES.forEach(n=>{const a=Math.random()*6.283,d=Math.random()*n.c0.r;n.x=n.c0.x+Math.cos(a)*d;n.y=n.c0.y+Math.sin(a)*d;n.vx=0;n.vy=0});
@@ -826,6 +864,9 @@ function hulls(){
   const t=mk("text",{class:"hl",fill:hc,x:c.x.toFixed(1),y:top.toFixed(1),"text-anchor":"middle"});t.dataset.cv=c.v;t.style.cursor="zoom-in";
   lines.forEach((ln,i)=>{const ts=mk("tspan",{x:c.x.toFixed(1),dy:i?"1.15em":"0"});svgText(ts,ln);t.appendChild(ts)});
   const cn=mk("tspan",{x:c.x.toFixed(1),dy:"1.2em",class:"hn"});cn.textContent=ps.length+(ps.length===1?" espècie":" espècies");t.appendChild(cn);
+  if(FOCUS!=null&&c.heads)c.heads.forEach(hd=>{
+   const ht=mk("text",{class:"sgl",fill:hc,x:hd.x.toFixed(1),y:hd.y.toFixed(1),"text-anchor":"start"});
+   svgText(ht,hd.name);gh.appendChild(ht)});
   gh.appendChild(t);
  });
  gh.setAttribute("opacity",(sel??hov)!=null?.3:1);
@@ -875,7 +916,7 @@ function updBack(){back.style.display=(FOCUS!=null&&view===1)?"inline-flex":"non
 function size(){W=net.clientWidth||1000;H=net.clientHeight||680;kick()}
 const ro=new ResizeObserver(size);ro.observe(net);
 // ================= ARBRE EVOLUTIU =================
-const ERES=[["Món RNA i primers virus","4,5 Ga","Les molècules d'RNA es perpetuen i acaben protegint-se dins de càpsides: l'origen dels virus."],["Gramnegatius (hidrobacteris)","3,5–2,5 Ga","Paret fina amb membrana externa de lipopolisacàrid, nascuda al medi aquàtic."],["La gran oxidació","2,4–2,1 Ga","Els cianobacteris omplen l'atmosfera d'O₂: apareixen els aerotolerants i les endòspores."],["Grampositius (terrabacteris)","2,0 Ga","Capa gruixuda de peptidoglican i pèrdua de la membrana externa per colonitzar la terra ferma."],["Actinobacteris i micobacteris","1,5 Ga","Àcids corinomicòlics i micòlics: una paret impermeable, a canvi de créixer a poc a poc."],["Cèl·lula eucariota","0,85 Ga","Un arqueu del grup Asgard fagocita un alfaproteobacteri: neixen el mitocondri i els protists."],["Fongs","1,0–0,5 Ga","Paret de quitina i membrana amb ergosterol; sapròfits que només ocasionalment ens parasiten."],["Helmints","0,5 Ga","Primer els platihelmints i després els nematodes: macroparàsits amb cicles indirectes."]];
+const ERES=[["Món RNA i primers virus","4,5 Ga","Les molècules d'RNA es perpetuen i acaben protegint-se dins de càpsides: l'origen dels virus."],["Gramnegatius (hidrobacteris)","3,5–2,5 Ga","Paret fina amb membrana externa de lipopolisacàrid, nascuda al medi aquàtic."],["Grampositius (terrabacteris)","2,5–2,0 Ga","Capa gruixuda de peptidoglican i pèrdua de la membrana externa per colonitzar la terra ferma."],["Actinobacteris","2,4 Ga","Àcids corinomicòlics i una paret impermeable, a canvi de créixer a poc a poc."],["La gran oxidació","2,4–2,1 Ga","Els cianobacteris omplen l'atmosfera d'O₂: apareixen els aerotolerants i les endòspores. Amb ella ja hi eren tots els grups de bacteris."],["Cèl·lula eucariota","0,85 Ga","Un arqueu del grup Asgard fagocita un alfaproteobacteri: neixen el mitocondri i els protists."],["Protozous","0,85–0,8 Ga","Els primers eucariotes unicel·lulars de vida lliure i, aviat, parasitària."],["Fongs","0,8–0,5 Ga","Paret de quitina i membrana amb ergosterol; sapròfits que només ocasionalment ens parasiten."],["Platihelmints","0,6 Ga","Cucs plans: cestodes i trematodes, amb cicles indirectes i hostes intermediaris."],["Nematodes","0,55 Ga","Cucs rodons amb cutícula i tub digestiu complet, de vida lliure o paràsita."],["Àcars","0,5 Ga","Els artròpodes arriben a la terra ferma: vectors i, com la sarna, paràsits ells mateixos."],["Micobacteris","36 Ma","Àcids micòlics de cadena llarga i creixement molt lent: l'últim grup a aparèixer, ja amb els mamífers."]];
 $("eres").innerHTML=ERES.map(([t,g,d])=>`<li><b>${esc(t)}</b><span class="ga">${esc(g)}</span><span>${esc(d)}</span></li>`).join("");
 function drawTree(){
  const host=$("treew"),svg=$("tree");
@@ -910,6 +951,7 @@ function grid(key,host,intro){
  const ps=SP.filter(vis),m=new Map();
  ps.forEach(p=>valsOf(p,key).forEach(v=>{if(!m.has(v))m.set(v,[]);m.get(v).push(p)}));
  const rows=[...m.entries()].sort((a,b)=>b[1].length-a[1].length);
+ rows.forEach(r=>r[1].sort(bySpTax));
  $(host).innerHTML=intro+(rows.map(([v,list])=>`<section class="blk"><h3>${itx(label(key,v))} <span>${list.length}</span></h3><div class="chips2">${list.map(p=>`<button class="sp" data-i="${p.id}" style="--c:${col(p)}">${italShort(p)}</button>`).join("")}</div></section>`).join("")||'<p class="note">Cap resultat amb aquest filtre.</p>');
 }
 const DXINFO=`<p class="note">Del capítol de diagnosi microbiològica. Els mètodes <b>directes</b> busquen el paràsit o els seus productes: microscòpia amb tincions (Ziehl-Neelsen, Giemsa) sobre frotis i gota gruixuda o en fresc (tinta xinesa, KOH, cinta de Graham, skin snip), cultius d'enriquiment (hemocultiu, tioglicolat, NNN, MGIT), selectius i diferencials (MacConkey, Chapman, Granada, Thayer-Martin, SS, Sabouraud, BCYE), cultius vírics en shell vial, detecció d'antigen per immunocromatografia o ELISA i detecció de material genètic per PCR a temps real i càrrega vírica. Els <b>indirectes</b> detecten la resposta immunitària humoral (ELISA, transferència Western, microaglutinació) o la <b>resposta immune cel·lular</b> (IGRA, prova de la tuberculina, lepromina), i donen un diagnòstic retrospectiu.</p>`;
@@ -943,7 +985,7 @@ function pick(i){
  const mine=NODES.filter(n=>n.sp.id===p.id);
  if(mine.length){const seen=new Set();
   rel=mine.map(n=>{if(seen.has(n.c0))return"";seen.add(n.c0);
-   const others=n.c0.ps.filter(o=>o.sp!==p);
+   const others=n.c0.ps.filter(o=>o.sp!==p).slice().sort((a,b)=>bySpTax(a.sp,b.sp));
    return `<h3 style="color:${keyCol()}">Al mateix núvol · ${esc(label(KEY,n.c0.v))}</h3>`+
     (others.length?`<div class="chips2">${others.slice(0,40).map(o=>`<button class="sp" data-i="${o.sp.id}" style="--c:${col(o.sp)}">${italShort(o.sp)}</button>`).join("")}</div>${others.length>40?`<p class="note">i ${others.length-40} més.</p>`:""}`:`<p class="note">És l'únic del llibre en aquest núvol.</p>`)}).join("")}
  det.innerHTML=`<button id="closep" title="Tanca" aria-label="Tanca la fitxa">×</button><span class="tag" style="background:${col(p)}">${esc(G[p.g][0])}</span><h2>${ital(p)}</h2>
